@@ -6,6 +6,9 @@
   "service": "devcontainer",
   "remoteUser": "developer",
   "workspaceFolder": "/home/developer/workspace",
+  "remoteEnv": {
+    "GNUPGHOME": "/home/developer/.gnupg-container"
+  },
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
       "configureZshAsDefaultShell": false
@@ -21,8 +24,10 @@
           "source.fixAll.eslint": "explicit"
         },
         "dev.containers.shareCredentialHelper": false,
+        "dev.containers.forwardWSLServices": false,
         "terminal.integrated.env.linux": {
-          "GPG_TTY": "${env:TERM}"
+          "GPG_TTY": "${env:TERM}",
+          "GNUPGHOME": "/home/developer/.gnupg-container"
         }
       },
       "extensions": [
@@ -69,5 +74,5 @@
       "label": "mariadb"
     }
   },
-  "shutdownAction": "stopCompose"  
+  "shutdownAction": "stopCompose"
 }
