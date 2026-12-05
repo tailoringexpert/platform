@@ -12,6 +12,7 @@ concurrency:
 
 env:
   MAVEN_REPOSITORY: '/home/maven'
+  MAVEN_ARGS: '--settings ${{ github.workspace }}/settings.xml -Dmaven.repo.local=/home/maven'
   GIT_COMMITTER_NAME: ${{ vars.GIT_COMMITTER_NAME }}
   GIT_COMMITTER_EMAIL: ${{ secrets.GIT_COMMITTER_EMAIL }}
   GIT_GPG_SIGNKEY_BASE64: ${{ secrets.GIT_GPG_SIGNKEY_BASE64 }}
@@ -42,7 +43,6 @@ jobs:
       - name: Setup runtime env vars
         run: |
           echo "GIT_WORKSPACE=$(pwd)" >> $GITHUB_ENV
-          echo "MAVEN_SETTINGS=$(pwd)/settings.xml" >> $GITHUB_ENV
 
       - name: Branch name
         run: echo running on branch ${GITHUB_REF##*/}
@@ -62,17 +62,10 @@ jobs:
           path: badges
 
       - name: Build
-        run: |
-          mvn --settings $MAVEN_SETTINGS \
-              -Dmaven.repo.local=$MAVEN_REPOSITORY \
-              -DskipTests \
-            clean compile
+        run: mvn -DskipTests clean compile
 
       - name: Verify
-        run: |
-          mvn --settings $MAVEN_SETTINGS \
-              -Dmaven.repo.local=$MAVEN_REPOSITORY \
-            verify      
+        run: mvn verify      
 
       - name: Generate Jacoco Badge
         id: jacoco
@@ -107,8 +100,4 @@ jobs:
           
       - name: Perform quality check
         timeout-minutes: 60
-        run: |
-          mvn --settings $MAVEN_SETTINGS \
-              -Dmaven.repo.local=$MAVEN_REPOSITORY  \
-              -Dsonar.qualitygate.wait=true \
-             sonar:sonar
+        run: mvn -Dsonar.qualitygate.wait=true sonar:sonar
