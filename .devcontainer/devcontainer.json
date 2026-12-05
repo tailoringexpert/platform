@@ -1,16 +1,16 @@
 {
-  "name": "TailoringeXpert",
-  #"runArgs": [
-#		"--name",
-#		"tx-dev"
-	#],	
- 
+  "name": "tailoringexpert",
   "dockerComposeFile": [
     "./docker-compose.yml"
   ],
-  "service": "dev-container",
-  "workspaceFolder": "/workspace",
-  #"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "service": "devcontainer",
+  "remoteUser": "developer",
+  "workspaceFolder": "/home/developer/workspace",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "configureZshAsDefaultShell": false
+    }
+  },
   "customizations": {
     "vscode": {
       "settings": {
@@ -19,10 +19,14 @@
         "editor.formatOnSave": true,
         "editor.codeActionsOnSave": {
           "source.fixAll.eslint": "explicit"
+        },
+        "dev.containers.shareCredentialHelper": false,
+        "terminal.integrated.env.linux": {
+          "GPG_TTY": "${env:TERM}"
         }
       },
       "extensions": [
-        "vscjava.vscode-java-pack", 
+        "vscjava.vscode-java-pack",
         "vmware.vscode-boot-dev-pack",
         "vscjava.vscode-lombok",
         "sonarsource.sonarlint-vscode",
@@ -31,12 +35,39 @@
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
         "k--kato.intellij-idea-keybindings",
-		"mtxr.sqltools",
-		"mtxr.sqltools-driver-mysql"
+        "cweijan.vscode-mysql-client2",
+        "cucumberopen.cucumber-official",
+        "alexkrechik.cucumberautocomplete",
+        "vscjava.vscode-maven",
+        "formulahendry.code-runner",
+        "mikestead.dotenv",
+        "jebbs.plantuml",
+        "redhat.vscode-xml",
+        "niav.javaserialversionuidcomplete",
+        "tomoki1207.pdf",
+        "ms-vscode-remote.remote-containers",
+        "stephanvs.dot",
+        "github.vscode-github-actions",
+        "cweijan.vscode-office",
+        "cweijan.dbclient-jdbc",
+        "eamodio.gitlens",
+        "ms-vscode.live-server"
       ]
     }
   },
-  "forwardPorts": [3306],  
-  
-  #"remoteUser": "developer"
+  "forwardPorts": [
+    "devcontainer-db:3306"
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "web"
+    },
+    "8090": {
+      "label": "platform"
+    },
+    "devcontainer-db:3306": {
+      "label": "mariadb"
+    }
+  },
+  "shutdownAction": "stopCompose"  
 }

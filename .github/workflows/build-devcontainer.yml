@@ -20,7 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: devcontainer        
+          ref: devcontainer
 
       - name: Login registry
         uses: docker/login-action@v3
@@ -35,8 +35,8 @@ jobs:
       - name: Build
         uses: docker/build-push-action@v6
         with:
-          context: ./services
-          file: ./services/Dockerfile
+          context: .
+          file: ./Dockerfile
           push: true
           tags: |
             ghcr.io/tailoringexpert/devcontainer:${{ github.event.inputs.image_tag }}
