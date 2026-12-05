@@ -6,9 +6,8 @@
   "service": "devcontainer",
   "remoteUser": "developer",
   "workspaceFolder": "/home/developer/workspace",
-  "remoteEnv": {
-    "GNUPGHOME": "/home/developer/.gnupg-container"
-  },
+  "postCreateCommand": "sudo chown -R developer:developer /home/developer/.gnupg && chmod 700 /home/developer/.gnupg",
+  "postStartCommand": "gpgconf --kill gpg-agent || true; rm -f /home/developer/.gnupg/S.gpg-agent*",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
       "configureZshAsDefaultShell": false
@@ -26,8 +25,7 @@
         "dev.containers.shareCredentialHelper": false,
         "dev.containers.forwardWSLServices": false,
         "terminal.integrated.env.linux": {
-          "GPG_TTY": "${env:TERM}",
-          "GNUPGHOME": "/home/developer/.gnupg-container"
+          "GPG_TTY": "${env:TERM}"
         }
       },
       "extensions": [
