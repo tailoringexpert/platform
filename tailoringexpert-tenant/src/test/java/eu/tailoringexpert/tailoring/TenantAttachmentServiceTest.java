@@ -21,31 +21,9 @@
  */
 package eu.tailoringexpert.tailoring;
 
-import eu.tailoringexpert.domain.File;
-import io.github.cdimascio.dotenv.Dotenv;
-import lombok.extern.log4j.Log4j2;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.function.BiFunction;
-import java.util.stream.Stream;
-
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Paths.get;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,13 +32,33 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+
+import eu.tailoringexpert.domain.File;
+import io.github.cdimascio.dotenv.Dotenv;
+import lombok.extern.log4j.Log4j2;
+
 @Log4j2
 class TenantAttachmentServiceTest {
 
     BiFunction<String, String, Path> pathProviderMock;
     String basedir;
 
-    MessageDigest md;
     TenantAttachmentService service;
 
     @BeforeEach
@@ -68,9 +66,8 @@ class TenantAttachmentServiceTest {
         Dotenv env = Dotenv.configure().systemProperties().ignoreIfMissing().load();
         this.basedir = env.get("ATTACHMENT_HOME", "target/attachments");
 
-        this.pathProviderMock = mock(BiFunction.class);
-        this.md = MessageDigest.getInstance("SHA-256");
-        this.service = new TenantAttachmentService(this.pathProviderMock, this.md);
+        this.pathProviderMock = mock();
+        this.service = new TenantAttachmentService(this.pathProviderMock);
     }
 
     @AfterEach
@@ -78,28 +75,27 @@ class TenantAttachmentServiceTest {
         Path dir = Path.of(this.basedir + "/PLATFORM/test/1000");
         if (dir.toFile().exists()) {
             Stream.of(dir.toFile().listFiles())
-                .forEach(java.io.File::delete);
+                    .forEach(java.io.File::delete);
             dir.toFile().delete();
         }
 
     }
 
-
     @Test
     void save_CreateDirectoryMockedExcepion_RuntimeExceptionIsThrown() {
         // arrange
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         File toSave = File.builder()
-            .name("dummy.pdf")
-            .build();
+                .name("dummy.pdf")
+                .build();
 
         // act
         Throwable actual = null;
         try (MockedStatic<Files> files = mockStatic(Files.class)) {
             files.when(() -> Files.createDirectories(Path.of(this.basedir + "/PLATFORM/test/1000")))
-                .thenThrow(new IOException("Mocked createDirectories Exception"));
+                    .thenThrow(new IOException("Mocked createDirectories Exception"));
             actual = catchThrowable(() -> service.save("test", "master", toSave));
 
         }
@@ -114,18 +110,18 @@ class TenantAttachmentServiceTest {
         Files.createDirectories(Paths.get(this.basedir, "PLATFORM", "test", "1000"));
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         File toSave = File.builder()
-            .name("dummy.pdf")
-            .data("dummy content".getBytes(StandardCharsets.UTF_8))
-            .build();
+                .name("dummy.pdf")
+                .data("dummy content".getBytes(StandardCharsets.UTF_8))
+                .build();
 
         // act
         Throwable actual = null;
         try (MockedStatic<Files> files = mockStatic(Files.class)) {
             files.when(() -> Files.writeString(eq(Path.of(this.basedir + "/PLATFORM/test/1000/dummy.pdf.hash")), any()))
-                .thenThrow(new IOException("Mocked writeString Exception"));
+                    .thenThrow(new IOException("Mocked writeString Exception"));
             actual = catchThrowable(() -> service.save("test", "master", toSave));
 
         }
@@ -138,11 +134,11 @@ class TenantAttachmentServiceTest {
     void save_NoExistingTailoring_EmptyReturned() {
         // arrange
         File toSave = File.builder()
-            .name("dummy.pdf")
-            .build();
+                .name("dummy.pdf")
+                .build();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(null);
+                .willReturn(null);
 
         // act
         Optional<File> actual = service.save("test", "master", toSave);
@@ -156,17 +152,16 @@ class TenantAttachmentServiceTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/PLATFORM/test/1000/screeningsheet.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
         File toSave = File.builder()
-            .name("screeningsheet.pdf")
-            .data(data)
-            .build();
+                .name("screeningsheet.pdf")
+                .data(data)
+                .build();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
-
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         Optional<File> actual = service.save("test", "master", toSave);
@@ -174,25 +169,25 @@ class TenantAttachmentServiceTest {
         // assert
         assertThat(actual).isNotEmpty();
         assertThat(actual.get().getHash())
-            .isNotNull()
-            .isNotBlank();
+                .isNotNull()
+                .isNotBlank();
         log.debug(actual);
 
     }
 
     @Test
-    void load_InputStreamExecptionMocked()  {
+    void load_InputStreamExecptionMocked() {
         // arrange
         Path file = Paths.get(this.basedir + "/PLATFORM/test/1000/dummy.pdf");
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         Throwable actual = null;
         try (MockedStatic<Files> files = mockStatic(Files.class)) {
             files.when(() -> Files.newInputStream(file))
-                .thenThrow(new IOException("Mocked newInputStream Exception"));
+                    .thenThrow(new IOException("Mocked newInputStream Exception"));
             actual = catchThrowable(() -> service.load("test", "master", "dummy.pdf"));
         }
 
@@ -200,13 +195,12 @@ class TenantAttachmentServiceTest {
         assertThat(actual).isInstanceOf(RuntimeException.class);
     }
 
-
     @Test
     void load() throws IOException {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/PLATFORM/test/1000/screeningsheet.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -216,7 +210,7 @@ class TenantAttachmentServiceTest {
         Files.copy(src, target, REPLACE_EXISTING);
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         Optional<File> actual = service.load("test", "master", "screeningsheet.pdf");
@@ -235,20 +229,20 @@ class TenantAttachmentServiceTest {
 
         Path file = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf");
         file.toFile().createNewFile();
-        assert file.toFile().exists();
+        assertThat(file.toFile()).exists();
 
         Path hashFile = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf.hash");
         hashFile.toFile().createNewFile();
-        assert hashFile.toFile().exists();
+        assertThat(hashFile.toFile()).exists();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         Throwable actual = null;
         try (MockedStatic<Files> files = mockStatic(Files.class)) {
             files.when(() -> Files.readString(hashFile))
-                .thenThrow(new IOException("Mocked readHash Exception"));
+                    .thenThrow(new IOException("Mocked readHash Exception"));
             actual = catchThrowable(() -> service.list("test", "master"));
         }
 
@@ -261,10 +255,10 @@ class TenantAttachmentServiceTest {
     void list_NonExistingTailoringDir_EmptyCollectionReturned() throws IOException {
         // arrange
         Path dir = Paths.get(this.basedir, "PLATFORM", "test", "1000");
-        assert !dir.toFile().exists();
+        assertThat(dir.toFile()).doesNotExist();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         Collection<File> actual = service.list("test", "master");
@@ -288,7 +282,7 @@ class TenantAttachmentServiceTest {
         Files.copy(src, target, REPLACE_EXISTING);
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         Collection<File> actual = service.list("test", "master");
@@ -310,14 +304,14 @@ class TenantAttachmentServiceTest {
 
         Path file = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf");
         file.toFile().createNewFile();
-        assert file.toFile().exists();
+        assertThat(file.toFile()).exists();
 
         Path hash = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf.hash");
         hash.toFile().createNewFile();
-        assert hash.toFile().exists();
+        assertThat(hash.toFile()).exists();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         boolean actual = service.delete("test", "master", "dummy.pdf");
@@ -335,14 +329,14 @@ class TenantAttachmentServiceTest {
 
         Path file = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf");
         file.toFile().createNewFile();
-        assert file.toFile().exists();
+        assertThat(file.toFile()).exists();
 
         Path hash = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf.hash");
         hash.toFile().delete();
-        assert !hash.toFile().exists();
+        assertThat(hash.toFile()).doesNotExist();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         boolean actual = service.delete("test", "master", "dummy.pdf");
@@ -360,14 +354,14 @@ class TenantAttachmentServiceTest {
 
         Path file = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf");
         file.toFile().delete();
-        assert !file.toFile().exists();
+        assertThat(file.toFile()).doesNotExist();
 
         Path hash = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf.hash");
         hash.toFile().createNewFile();
-        assert hash.toFile().exists();
+        assertThat(hash.toFile()).exists();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         boolean actual = service.delete("test", "master", "dummy.pdf");
@@ -385,17 +379,16 @@ class TenantAttachmentServiceTest {
 
         Path file = Paths.get(this.basedir, "PLATFORM", "test", "1000", "dummy.pdf");
         file.toFile().delete();
-        assert !file.toFile().exists();
-
+        assertThat(file.toFile()).doesNotExist();
 
         given(pathProviderMock.apply("test", "master"))
-            .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
+                .willReturn(Path.of(this.basedir + "/PLATFORM/test/1000"));
 
         // act
         Throwable actual = null;
         try (MockedStatic<Files> files = mockStatic(Files.class)) {
             files.when(() -> Files.deleteIfExists(file))
-                .thenThrow(new IOException("Mocked deleteIfExists Exception"));
+                    .thenThrow(new IOException("Mocked deleteIfExists Exception"));
             actual = catchThrowable(() -> service.delete("test", "master", "dummy.pdf"));
         }
 

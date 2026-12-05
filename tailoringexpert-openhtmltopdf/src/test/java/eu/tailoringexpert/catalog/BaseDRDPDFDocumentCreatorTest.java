@@ -21,6 +21,27 @@
  */
 package eu.tailoringexpert.catalog;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiFunction;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.templateresolver.FileTemplateResolver;
+
 import com.openhtmltopdf.extend.FSDOMMutator;
 import com.openhtmltopdf.extend.FSObjectDrawerFactory;
 import com.openhtmltopdf.render.DefaultObjectDrawerFactory;
@@ -40,28 +61,7 @@ import eu.tailoringexpert.renderer.TailoringexpertDOMMutator;
 import eu.tailoringexpert.renderer.ThymeleafTemplateEngine;
 import io.github.cdimascio.dotenv.Dotenv;
 import lombok.extern.log4j.Log4j2;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import org.thymeleaf.templateresolver.FileTemplateResolver;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.BiFunction;
-
-import static java.util.Objects.nonNull;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
 
 @Log4j2
 class BaseDRDPDFDocumentCreatorTest {
@@ -77,9 +77,9 @@ class BaseDRDPDFDocumentCreatorTest {
         this.templateHome = env.get("TEMPLATE_HOME", "src/test/resources/templates/");
 
         this.objectMapper = JsonMapper.builder()
-            .findAndAddModules()
-            .disable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .build();
+                .findAndAddModules()
+                .disable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build();
 
         this.fileSaver = new FileSaver("target");
 
@@ -91,10 +91,10 @@ class BaseDRDPDFDocumentCreatorTest {
         fileTemplateResolver.setOrder(1);
 
         RendererRequestConfigurationSupplier supplier = () -> RendererRequestConfiguration.builder()
-            .id("unittest")
-            .name("platform")
-            .templateHome(this.templateHome)
-            .build();
+                .id("unittest")
+                .name("platform")
+                .templateHome(this.templateHome)
+                .build();
 
         SpringTemplateEngine springTemplateEngine = new SpringTemplateEngine();
         springTemplateEngine.addTemplateResolver(fileTemplateResolver);
@@ -107,10 +107,9 @@ class BaseDRDPDFDocumentCreatorTest {
         FSObjectDrawerFactory objectDrawerFactory = new DefaultObjectDrawerFactory();
 
         this.creator = new BaseDRDPDFDocumentCreator(
-            drdProviderMock,
-            templateEngine,
-        new PDFEngine(domMutator, objectDrawerFactory, supplier)
-        );
+                drdProviderMock,
+                templateEngine,
+                new PDFEngine(domMutator, objectDrawerFactory, supplier));
     }
 
     @Test
@@ -118,13 +117,12 @@ class BaseDRDPDFDocumentCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
 
             catalog = objectMapper.readValue(
-                is,
-                objectMapper.getTypeFactory()
-                    .constructParametricType(Catalog.class, BaseRequirement.class)
-            );
+                    is,
+                    objectMapper.getTypeFactory()
+                            .constructParametricType(Catalog.class, BaseRequirement.class));
 
         }
 
@@ -135,16 +133,13 @@ class BaseDRDPDFDocumentCreatorTest {
         platzhalter.put("DOKUMENT", "SAMPLE-XY-Z-1940/DV7");
         platzhalter.put("${DRD_DOCID}", "SAMPLE_DOC");
 
-
         given(drdProviderMock.apply(any(), any()))
-            .willReturn(Map.of(
-                    DRD.builder()
-                        .title("Non-Conformance Report (NCR)")
-                        .number("03.01")
-                        .build(),
-                    new HashSet<>()
-                )
-            );
+                .willReturn(Map.of(
+                        DRD.builder()
+                                .title("Non-Conformance Report (NCR)")
+                                .number("03.01")
+                                .build(),
+                        new HashSet<>()));
 
         // act
         File actual = creator.createDocument("4711", catalog, platzhalter);

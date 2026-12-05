@@ -59,9 +59,6 @@ public class TenantMatrixService implements MatrixService {
     String basedir;
 
     @NonNull
-    MessageDigest md;
-
-    @NonNull
     ObjectMapper objectMapper;
 
     @NonNull
@@ -173,8 +170,9 @@ public class TenantMatrixService implements MatrixService {
      * @param data data to generate hash of
      * @return generated hash
      */
+    @SneakyThrows
     private String hash(byte[] data) {
-        return new BigInteger(1, md.digest(data)).toString(16);
+        return new BigInteger(1, MessageDigest.getInstance("SHA-256").digest(data)).toString(16);
     }
 
 }

@@ -24,7 +24,6 @@ package eu.tailoringexpert.tailoring;
 import static java.util.Collections.emptySet;
 import static java.util.Map.entry;
 import static java.util.Map.ofEntries;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -122,7 +121,7 @@ class DRDPDFDocumentCreatorTest {
         // arrange
         Catalog<TailoringRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/tailoringcatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()

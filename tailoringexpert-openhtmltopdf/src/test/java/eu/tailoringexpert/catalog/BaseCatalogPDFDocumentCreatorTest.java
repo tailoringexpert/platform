@@ -30,7 +30,6 @@ import static eu.tailoringexpert.domain.Phase.F;
 import static eu.tailoringexpert.domain.Phase.ZERO;
 import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableCollection;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
@@ -139,7 +138,7 @@ class BaseCatalogPDFDocumentCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/catalog_8.2.2.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
 
             catalog = objectMapper.readValue(
                     is,
@@ -186,7 +185,7 @@ class BaseCatalogPDFDocumentCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
 
             catalog = objectMapper.readValue(
                     is,
@@ -220,7 +219,7 @@ class BaseCatalogPDFDocumentCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
 
             catalog = objectMapper.readValue(
                     is,

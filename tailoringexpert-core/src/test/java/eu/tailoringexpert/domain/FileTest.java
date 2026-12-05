@@ -21,15 +21,14 @@
  */
 package eu.tailoringexpert.domain;
 
-import org.junit.jupiter.api.Test;
+import static java.nio.file.Files.newInputStream;
+import static java.nio.file.Paths.get;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.InputStream;
 
-import static java.nio.file.Files.newInputStream;
-import static java.nio.file.Paths.get;
-import static java.util.Objects.nonNull;
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 class FileTest {
 
@@ -38,7 +37,7 @@ class FileTest {
         // arrange
         byte[] daten;
         try (InputStream is = newInputStream(get("src/test/resources/screeningsheet.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             daten = is.readAllBytes();
         }
 
@@ -67,8 +66,8 @@ class FileTest {
     void getName_DocIdUndTypeVorhanden_ZusammengesetzterName() {
         // arrange
         File file = File.builder()
-            .name("hallo.du")
-            .build();
+                .name("hallo.du")
+                .build();
 
         // act
         String actual = file.getName();
@@ -81,8 +80,8 @@ class FileTest {
     void getName_NoFileTypeEnding_NameReturned() {
         // arrange
         File file = File.builder()
-            .name("hallodu")
-            .build();
+                .name("hallodu")
+                .build();
 
         // act
         String actual = file.getName();
@@ -92,11 +91,11 @@ class FileTest {
     }
 
     @Test
-    void getType_DocIdAndTypeExist_TypeReturned()  {
+    void getType_DocIdAndTypeExist_TypeReturned() {
         // arrange
         File file = File.builder()
-            .name("hallodu.pdf")
-            .build();
+                .name("hallodu.pdf")
+                .build();
 
         // act
         String actual = file.getType();
@@ -106,11 +105,11 @@ class FileTest {
     }
 
     @Test
-    void getType_TypeNotExist_NullReturned()  {
+    void getType_TypeNotExist_NullReturned() {
         // arrange
         File file = File.builder()
-            .name("hallodu")
-            .build();
+                .name("hallodu")
+                .build();
 
         // act
         String actual = file.getType();

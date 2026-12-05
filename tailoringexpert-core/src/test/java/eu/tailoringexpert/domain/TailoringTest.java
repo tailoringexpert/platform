@@ -21,21 +21,21 @@
  */
 package eu.tailoringexpert.domain;
 
-import eu.tailoringexpert.domain.Tailoring.TailoringBuilder;
-import lombok.extern.java.Log;
-import org.junit.jupiter.api.Test;
-
-import java.io.IOException;
-import java.io.InputStream;
-
 import static eu.tailoringexpert.domain.Phase.A;
 import static eu.tailoringexpert.domain.Phase.B;
 import static eu.tailoringexpert.domain.Phase.ZERO;
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Paths.get;
 import static java.util.Arrays.asList;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+import org.junit.jupiter.api.Test;
+
+import eu.tailoringexpert.domain.Tailoring.TailoringBuilder;
+import lombok.extern.java.Log;
 
 @Log
 class TailoringTest {
@@ -45,13 +45,13 @@ class TailoringTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/screeningsheet.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
         TailoringBuilder builder = Tailoring.builder()
-            .screeningSheet(ScreeningSheet.builder().data(data).build())
-            .phases(asList(ZERO, A, B));
+                .screeningSheet(ScreeningSheet.builder().data(data).build())
+                .phases(asList(ZERO, A, B));
 
         // act
         Tailoring actual = builder.build();
@@ -61,5 +61,3 @@ class TailoringTest {
     }
 
 }
-
-

@@ -38,7 +38,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.function.Function;
@@ -61,7 +60,6 @@ import tools.jackson.databind.ObjectMapper;
 class TenantMatrixServiceTest {
     String basedir;
 
-    MessageDigest md;
     ObjectMapper objectMapperMock;
     Function<String, Optional<File>> downloadMock;
     TenantMatrixService service;
@@ -72,9 +70,8 @@ class TenantMatrixServiceTest {
         Dotenv env = Dotenv.configure().systemProperties().ignoreIfMissing().load();
         this.basedir = env.get("MATRIX_HOME", "target/matrix");
         this.objectMapperMock = mock(ObjectMapper.class);
-        this.md = MessageDigest.getInstance("SHA-256");
         this.downloadMock = mock(Function.class);
-        this.service = new TenantMatrixService(this.basedir, this.md, this.objectMapperMock, this.downloadMock);
+        this.service = new TenantMatrixService(this.basedir, this.objectMapperMock, this.downloadMock);
     }
 
     @AfterEach
@@ -246,11 +243,11 @@ class TenantMatrixServiceTest {
 
         Path file = Paths.get(this.basedir, "platform", "matrix01.xlsx").toAbsolutePath();
         file.toFile().createNewFile();
-        assert file.toFile().exists();
+        assertThat(file.toFile()).exists();
 
         Path hash = Paths.get(this.basedir, "platform", "matrix01.xlsx.json").toAbsolutePath();
         hash.toFile().createNewFile();
-        assert hash.toFile().exists();
+        assertThat(hash.toFile()).exists();
 
         // act
         boolean actual = false;
@@ -272,11 +269,11 @@ class TenantMatrixServiceTest {
 
         Path file = Paths.get(this.basedir, "platform", "matrix01.xlsx").toAbsolutePath();
         file.toFile().createNewFile();
-        assert file.toFile().exists();
+        assertThat(file.toFile()).exists();
 
         Path meta = Paths.get(this.basedir, "platform", "matrix01.xlsx.json").toAbsolutePath();
         meta.toFile().delete();
-        assert !meta.toFile().exists();
+        assertThat(meta.toFile()).doesNotExist();
 
         // act
         boolean actual = false;
@@ -298,11 +295,11 @@ class TenantMatrixServiceTest {
 
         Path file = Paths.get(this.basedir, "platform", "matrix01.xlsx").toAbsolutePath();
         file.toFile().delete();
-        assert !file.toFile().exists();
+        assertThat(file.toFile()).doesNotExist();
 
         Path meta = Paths.get(this.basedir, "platform", "matrix01.xlsx.json").toAbsolutePath();
         meta.toFile().createNewFile();
-        assert meta.toFile().exists();
+        assertThat(meta.toFile()).exists();
 
         // act
         boolean actual = false;
@@ -324,7 +321,7 @@ class TenantMatrixServiceTest {
 
         Path file = Paths.get(this.basedir, "platform", "matrix01.xlsx").toAbsolutePath();
         file.toFile().delete();
-        assert !file.toFile().exists();
+        assertThat(file.toFile()).doesNotExist();
 
         // act
         Throwable actual = null;

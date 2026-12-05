@@ -21,8 +21,6 @@
  */
 package eu.tailoringexpert.matrix;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -49,8 +47,8 @@ public class MatrixConfiguration {
     MatrixService matrixService(
             @NonNull @Value("${tailoringexpert.home.matrix}") String basedir,
             @NonNull @Qualifier("matrixDownload") Function<String, Optional<File>> download,
-            @NonNull ObjectMapper objectMapper) throws NoSuchAlgorithmException {
-        return new TenantMatrixService(basedir, MessageDigest.getInstance("SHA-256"), objectMapper, download);
+            @NonNull ObjectMapper objectMapper) {
+        return new TenantMatrixService(basedir, objectMapper, download);
 
     }
 

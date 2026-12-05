@@ -21,7 +21,6 @@
  */
 package eu.tailoringexpert.tailoring;
 
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchException;
 import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
@@ -104,7 +103,7 @@ class ComparisonPDFDocumentCreatorTest {
         // arrange
         Catalog<TailoringRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/tailoringcatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
 
             catalog = objectMapper.readValue(
                     is,

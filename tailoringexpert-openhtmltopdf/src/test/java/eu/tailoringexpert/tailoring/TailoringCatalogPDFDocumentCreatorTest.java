@@ -31,7 +31,6 @@ import static eu.tailoringexpert.domain.Phase.ZERO;
 import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableCollection;
 import static java.util.List.of;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
 
@@ -150,7 +149,7 @@ class TailoringCatalogPDFDocumentCreatorTest {
         // arrange
         Catalog<TailoringRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/tailoringcatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()

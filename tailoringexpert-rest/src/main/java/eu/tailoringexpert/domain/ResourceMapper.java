@@ -478,15 +478,19 @@ public abstract class ResourceMapper {
     }
 
     private String resolveParameter(String path, Map<String, String> parameter) {
+        if (path == null || parameter == null || parameter.isEmpty()) {
+            return path;
+        }
+
         String result = path;
         for (Map.Entry<String, String> entry : parameter.entrySet()) {
+            String key = entry.getKey();
             String value = entry.getValue();
-            if (nonNull(value)) {
-                result = result.replaceAll("\\{" + entry.getKey() + "\\}", value);
+            if (key != null && nonNull(value)) {
+                result = result.replace("{" + key + "}", value);
             }
         }
         return result;
-
     }
 
     public Link createLink(String rel, String path, Map<String, String> parameter) {

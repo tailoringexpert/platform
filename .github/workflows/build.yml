@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MAVEN_REPOSITORY: '/home/maven'
-  MAVEN_ARGS: '--settings ${{ github.workspace }}/settings.xml -Dmaven.repo.local=/home/maven'
+  MAVEN_REPOSITORY: "/home/maven"
+  MAVEN_ARGS: --settings ./settings.xml -Dmaven.repo.local=/home/maven
   GIT_COMMITTER_NAME: ${{ vars.GIT_COMMITTER_NAME }}
   GIT_COMMITTER_EMAIL: ${{ secrets.GIT_COMMITTER_EMAIL }}
   GIT_GPG_SIGNKEY_BASE64: ${{ secrets.GIT_GPG_SIGNKEY_BASE64 }}
@@ -39,7 +39,7 @@ jobs:
           ref: ${{ github.event.inputs.RELEASE_BUILD == 'true' && 'develop' ||  github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
-      
+
       - name: Setup runtime env vars
         run: |
           echo "GIT_WORKSPACE=$(pwd)" >> $GITHUB_ENV
@@ -65,7 +65,7 @@ jobs:
         run: mvn -DskipTests clean compile
 
       - name: Verify
-        run: mvn verify      
+        run: mvn verify
 
       - name: Generate Jacoco Badge
         id: jacoco
@@ -97,7 +97,7 @@ jobs:
         with:
           name: jacoco-report
           path: tailoringexpert-coverage/target/site/jacoco-aggregate-ut/
-          
+
       - name: Perform quality check
         timeout-minutes: 60
         run: mvn -Dsonar.qualitygate.wait=true sonar:sonar

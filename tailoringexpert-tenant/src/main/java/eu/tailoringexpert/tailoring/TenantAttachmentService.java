@@ -21,11 +21,13 @@
  */
 package eu.tailoringexpert.tailoring;
 
-import eu.tailoringexpert.domain.File;
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
-import lombok.extern.log4j.Log4j2;
+import static java.nio.file.Files.newInputStream;
+import static java.nio.file.Files.readString;
+import static java.util.Collections.emptyList;
+import static java.util.Map.entry;
+import static java.util.Optional.empty;
+import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Stream.of;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -45,13 +47,11 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
-import static java.nio.file.Files.newInputStream;
-import static java.nio.file.Files.readString;
-import static java.util.Collections.emptyList;
-import static java.util.Map.entry;
-import static java.util.Optional.empty;
-import static java.util.stream.Collectors.toMap;
-import static java.util.stream.Stream.of;
+import eu.tailoringexpert.domain.File;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import lombok.extern.log4j.Log4j2;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -59,9 +59,6 @@ public class TenantAttachmentService implements AttachmentService {
 
     @NonNull
     private BiFunction<String, String, Path> pathProvider;
-
-    @NonNull
-    private MessageDigest md;
 
     private static final String SUFFIX_HASHFILE = ".hash";
 
@@ -84,16 +81,15 @@ public class TenantAttachmentService implements AttachmentService {
         }
 
         File result = File.builder()
-            .name(file.getName())
-            .data(file.getData())
-            .hash(hash(file.getData()))
-            .build();
+                .name(file.getName())
+                .data(file.getData())
+                .hash(hash(file.getData()))
+                .build();
 
         Path fqn = dir.resolve(file.getName());
         try (
-            RandomAccessFile stream = new RandomAccessFile(fqn.toFile(), "rw");
-            FileChannel channel = stream.getChannel();
-        ) {
+                RandomAccessFile stream = new RandomAccessFile(fqn.toFile(), "rw");
+                FileChannel channel = stream.getChannel();) {
             byte[] data = file.getData();
             ByteBuffer buffer = ByteBuffer.allocate(data.length);
             buffer.put(data);
@@ -142,9 +138,9 @@ public class TenantAttachmentService implements AttachmentService {
         }
 
         return Optional.of(File.builder()
-            .name(filename)
-            .data(data)
-            .build());
+                .name(filename)
+                .data(data)
+                .build());
     }
 
     /**
@@ -161,26 +157,25 @@ public class TenantAttachmentService implements AttachmentService {
 
         Map<String, String> hashes = getHashes(dir);
         return of(dir.toFile().listFiles())
-            .filter(file -> !isHashFile(file))
-            .map(file -> File.builder()
-                .name(file.getName())
-                .hash(hashes.get(file.getName()))
-                .build()
-            )
-            .collect(Collectors.toSet());
+                .filter(file -> !isHashFile(file))
+                .map(file -> File.builder()
+                        .name(file.getName())
+                        .hash(hashes.get(file.getName()))
+                        .build())
+                .collect(Collectors.toSet());
     }
 
     /**
      * Gets all (stored) file hashes
      *
-     * @param path path of  hashfiles to evaluate
+     * @param path path of hashfiles to evaluate
      * @return mapping between file and corresponding hash
      */
     private Map<String, String> getHashes(Path path) {
         return of(path.toFile().listFiles())
-            .filter(this::isHashFile)
-            .map(file -> entry(toHashedFilename(file), readHash(file)))
-            .collect(toMap(Entry::getKey, Entry::getValue, (a, b) -> b));
+                .filter(this::isHashFile)
+                .map(file -> entry(toHashedFilename(file), readHash(file)))
+                .collect(toMap(Entry::getKey, Entry::getValue, (a, b) -> b));
 
     }
 
@@ -195,15 +190,15 @@ public class TenantAttachmentService implements AttachmentService {
         return readString(file.toPath(), StandardCharsets.UTF_8).replaceAll("[\\r\\n]", "");
     }
 
-
     /**
      * Generates hash of provided data.
      *
      * @param data data to generate hash of
      * @return generated hash
      */
+    @SneakyThrows
     private String hash(byte[] data) {
-        return new BigInteger(1, md.digest(data)).toString(16);
+        return new BigInteger(1, MessageDigest.getInstance("SHA-256").digest(data)).toString(16);
     }
 
     private boolean isHashFile(java.io.File file) {

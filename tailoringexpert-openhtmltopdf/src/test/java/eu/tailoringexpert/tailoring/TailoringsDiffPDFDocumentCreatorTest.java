@@ -116,10 +116,10 @@ class TailoringsDiffPDFDocumentCreatorTest {
     void createDocument_TailoringWithDiffs_FileCreated() {
         // arrage
         Tailoring master = load.apply("src/test/resources/master.json");
-        assert nonNull(master);
+        assertThat(master).isNotNull();
 
         Tailoring master1 = load.apply("src/test/resources/master1.json");
-        assert nonNull(master1);
+        assertThat(master1).isNotNull();
 
         Map<String, Object> parameters = Map.ofEntries(
                 entry("BASE_PROJECT", "Diff Demo"),

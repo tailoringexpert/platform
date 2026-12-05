@@ -32,7 +32,6 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableCollection;
 
 import java.nio.file.Path;
-import java.security.MessageDigest;
 import java.util.AbstractMap.SimpleEntry;
 import java.util.Collection;
 import java.util.Map;
@@ -296,9 +295,8 @@ public class TailoringConfiguration {
 
     @Bean
     AttachmentService attachmentService(
-            @NonNull @Qualifier("tailoringPathProvider") BiFunction<String, String, Path> tailoringPathProvider)
-            throws Exception {
-        return new TenantAttachmentService(tailoringPathProvider, MessageDigest.getInstance("SHA-256"));
+            @NonNull @Qualifier("tailoringPathProvider") BiFunction<String, String, Path> tailoringPathProvider){
+        return new TenantAttachmentService(tailoringPathProvider);
     }
 
     @Bean
@@ -326,8 +324,7 @@ public class TailoringConfiguration {
     TailoringsDiffPDFDocumentCreator tailoringsDiffPDFDocumentCreator(
             BiFunction<TailoringRequirement, TailoringRequirement, Optional<TailoringRequirementDiff>> tailoringRequirmentTextDiffProvider,
             @NonNull HTMLTemplateEngine htmlTemplateEngine,
-            @NonNull PDFEngine pdfEngine
-    ) {
+            @NonNull PDFEngine pdfEngine) {
         return new TailoringsDiffPDFDocumentCreator(tailoringRequirmentTextDiffProvider, htmlTemplateEngine, pdfEngine);
     }
 
