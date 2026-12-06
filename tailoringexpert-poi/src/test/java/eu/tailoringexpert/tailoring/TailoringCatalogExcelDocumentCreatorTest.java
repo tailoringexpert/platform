@@ -30,7 +30,6 @@ import static eu.tailoringexpert.domain.Phase.F;
 import static eu.tailoringexpert.domain.Phase.ZERO;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -118,7 +117,7 @@ class TailoringCatalogExcelDocumentCreatorTest {
         // arrange
         Catalog<TailoringRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/tailoringkatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()
@@ -127,7 +126,7 @@ class TailoringCatalogExcelDocumentCreatorTest {
 
         Catalog<BaseRequirement> baseCatalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             baseCatalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()
@@ -157,7 +156,7 @@ class TailoringCatalogExcelDocumentCreatorTest {
         // arrange
         Catalog<TailoringRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/tailoringkatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()

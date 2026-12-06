@@ -58,7 +58,7 @@ class TailoringRequirementExcelFileReaderTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/leer.xlsx"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -79,7 +79,7 @@ class TailoringRequirementExcelFileReaderTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/leer.xlsx"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -95,7 +95,7 @@ class TailoringRequirementExcelFileReaderTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/TailoringImport.xlsx"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -112,7 +112,7 @@ class TailoringRequirementExcelFileReaderTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/TailoringImport.xlsx"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 

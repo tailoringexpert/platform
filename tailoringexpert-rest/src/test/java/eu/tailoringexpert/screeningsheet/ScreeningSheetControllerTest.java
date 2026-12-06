@@ -21,11 +21,25 @@
  */
 package eu.tailoringexpert.screeningsheet;
 
-import eu.tailoringexpert.domain.PathContext;
-import eu.tailoringexpert.domain.PathContext.PathContextBuilder;
-import eu.tailoringexpert.domain.ResourceMapper;
-import eu.tailoringexpert.domain.ScreeningSheet;
-import eu.tailoringexpert.domain.ScreeningSheetResource;
+import static java.nio.file.Files.newInputStream;
+import static java.nio.file.Paths.get;
+import static java.util.Arrays.asList;
+import static java.util.Locale.GERMANY;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
+
+import java.io.InputStream;
+import java.text.SimpleDateFormat;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -39,29 +53,15 @@ import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+
+import eu.tailoringexpert.domain.PathContext;
+import eu.tailoringexpert.domain.PathContext.PathContextBuilder;
+import eu.tailoringexpert.domain.ResourceMapper;
+import eu.tailoringexpert.domain.ScreeningSheet;
+import eu.tailoringexpert.domain.ScreeningSheetResource;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.io.InputStream;
-import java.text.SimpleDateFormat;
-
-import static java.nio.file.Files.newInputStream;
-import static java.nio.file.Paths.get;
-import static java.util.Arrays.asList;
-import static java.util.Locale.GERMANY;
-import static java.util.Objects.nonNull;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
 
 class ScreeningSheetControllerTest {
 
@@ -76,31 +76,29 @@ class ScreeningSheetControllerTest {
         this.mapperMock = mock(ResourceMapper.class);
 
         this.objectMapper = JsonMapper.builder()
-            .defaultDateFormat(new SimpleDateFormat("yyyy-MM-dd", GERMANY))
-            .addModule(new HalJacksonModule())
-            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-            .handlerInstantiator(new HalJacksonModule.HalHandlerInstantiator(new EvoInflectorLinkRelationProvider(),
-                CurieProvider.NONE, MessageResolver.DEFAULTS_ONLY))
-            .build();
-
+                .defaultDateFormat(new SimpleDateFormat("yyyy-MM-dd", GERMANY))
+                .addModule(new HalJacksonModule())
+                .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                .handlerInstantiator(new HalJacksonModule.HalHandlerInstantiator(new EvoInflectorLinkRelationProvider(),
+                        CurieProvider.NONE, MessageResolver.DEFAULTS_ONLY))
+                .build();
 
         ByteArrayHttpMessageConverter byteArrayHttpMessageConverter = new ByteArrayHttpMessageConverter();
         byteArrayHttpMessageConverter.setSupportedMediaTypes(asList(
-            MediaType.IMAGE_JPEG,
-            MediaType.IMAGE_PNG,
-            MediaType.APPLICATION_OCTET_STREAM,
-            MediaType.APPLICATION_PDF,
-            new MediaType("application", "vnd.openxmlformats-officedocument.wordprocessingml.document")
-        ));
+                MediaType.IMAGE_JPEG,
+                MediaType.IMAGE_PNG,
+                MediaType.APPLICATION_OCTET_STREAM,
+                MediaType.APPLICATION_PDF,
+                new MediaType("application", "vnd.openxmlformats-officedocument.wordprocessingml.document")));
 
         this.mockMvc = standaloneSetup(new ScreeningSheetController(
-            mapperMock,
-            serviceMock))
-            .setMessageConverters(
-                new JacksonJsonHttpMessageConverter(objectMapper),
-                byteArrayHttpMessageConverter)
-            .build();
+                mapperMock,
+                serviceMock))
+                .setMessageConverters(
+                        new JacksonJsonHttpMessageConverter(objectMapper),
+                        byteArrayHttpMessageConverter)
+                .build();
     }
 
     @Test
@@ -110,25 +108,25 @@ class ScreeningSheetControllerTest {
 
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/screeningsheet_0d.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
         MockMultipartFile dokument = new MockMultipartFile("file", "screeningsheet_0d.pdf",
-            "text/plain", data);
+                "text/plain", data);
 
         ScreeningSheet screeningSheet = ScreeningSheet.builder().build();
         given(serviceMock.createScreeningSheet(data)).willReturn(screeningSheet);
 
         ArgumentCaptor<PathContextBuilder> pathContextCaptor = ArgumentCaptor.forClass(PathContextBuilder.class);
-        given(mapperMock.toResource(pathContextCaptor.capture(), eq(screeningSheet))).willReturn(ScreeningSheetResource.builder().build());
+        given(mapperMock.toResource(pathContextCaptor.capture(), eq(screeningSheet)))
+                .willReturn(ScreeningSheetResource.builder().build());
 
         // act
         ResultActions actual = mockMvc.perform(multipart("/screeningsheet")
-            .file(dokument)
-            .contentType(MULTIPART_FORM_DATA)
-            .accept("application/hal+json")
-        );
+                .file(dokument)
+                .contentType(MULTIPART_FORM_DATA)
+                .accept("application/hal+json"));
 
         // assert
         actual.andExpect(status().isOk());
@@ -144,22 +142,20 @@ class ScreeningSheetControllerTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/screeningsheet_0d.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
         MockMultipartFile dokument = new MockMultipartFile("file", "screeningsheet_0d.pdf",
-            "text/plain", data);
-
+                "text/plain", data);
 
         given(serviceMock.createScreeningSheet(data)).willReturn(null);
 
         // act
         ResultActions actual = mockMvc.perform(multipart("/screeningsheet")
-            .file(dokument)
-            .contentType(MULTIPART_FORM_DATA)
-            .accept("application/hal+json")
-        );
+                .file(dokument)
+                .contentType(MULTIPART_FORM_DATA)
+                .accept("application/hal+json"));
 
         // assert
         actual.andExpect(status().isNotFound());

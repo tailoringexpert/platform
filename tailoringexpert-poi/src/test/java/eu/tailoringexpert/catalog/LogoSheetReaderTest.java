@@ -21,21 +21,21 @@
  */
 package eu.tailoringexpert.catalog;
 
-import eu.tailoringexpert.domain.Logo;
+import static java.nio.file.Files.newInputStream;
+import static java.nio.file.Paths.get;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Map;
+
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Map;
-
-import static java.nio.file.Files.newInputStream;
-import static java.nio.file.Paths.get;
-import static java.util.Objects.nonNull;
-import static org.assertj.core.api.Assertions.assertThat;
+import eu.tailoringexpert.domain.Logo;
 
 class LogoSheetReaderTest {
     ToLogoMappingFunction reader;
@@ -50,21 +50,20 @@ class LogoSheetReaderTest {
         // arrange
         Sheet sheet;
         try (InputStream is = newInputStream(get("src/test/resources/basecatalog.xlsx"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             Workbook wb = WorkbookFactory.create(is);
             sheet = wb.getSheet("LOGO");
-            assert nonNull(sheet);
+            assertThat(sheet).isNotNull();
             wb.close();
         }
-
 
         // act
         Map<String, Logo> actual = reader.apply(sheet);
 
         // assert
         assertThat(actual)
-            .isNotNull()
-            .hasSize(1)
-            .containsEntry("ECSS", Logo.builder().name("ECSS").url("ecss.png").build());
+                .isNotNull()
+                .hasSize(1)
+                .containsEntry("ECSS", Logo.builder().name("ECSS").url("ecss.png").build());
     }
 }

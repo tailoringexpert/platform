@@ -21,21 +21,21 @@
  */
 package eu.tailoringexpert.catalog;
 
-import eu.tailoringexpert.domain.DRD;
+import static java.nio.file.Files.newInputStream;
+import static java.nio.file.Paths.get;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Map;
+
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Map;
-
-import static java.nio.file.Files.newInputStream;
-import static java.nio.file.Paths.get;
-import static java.util.Objects.nonNull;
-import static org.assertj.core.api.Assertions.assertThat;
+import eu.tailoringexpert.domain.DRD;
 
 class DRDSheetReaderTest {
     ToDRDMappingFunction reader;
@@ -51,10 +51,10 @@ class DRDSheetReaderTest {
 
         Sheet sheet;
         try (InputStream is = newInputStream(get("src/test/resources/basecatalog.xlsx"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             Workbook wb = WorkbookFactory.create(is);
             sheet = wb.getSheet("DRD");
-            assert nonNull(sheet);
+            assertThat(sheet).isNotNull();
             wb.close();
         }
 
@@ -63,7 +63,7 @@ class DRDSheetReaderTest {
 
         // assert
         assertThat(actual)
-            .isNotNull()
-            .isNotEmpty();
+                .isNotNull()
+                .isNotEmpty();
     }
 }

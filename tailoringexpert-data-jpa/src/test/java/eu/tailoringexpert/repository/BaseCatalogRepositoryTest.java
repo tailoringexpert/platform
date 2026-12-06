@@ -21,30 +21,31 @@
  */
 package eu.tailoringexpert.repository;
 
-import eu.tailoringexpert.domain.BaseCatalogEntity;
-import eu.tailoringexpert.domain.BaseCatalogVersionProjection;
-import eu.tailoringexpert.domain.BaseRequirementEntity;
-import eu.tailoringexpert.domain.DRDEntity;
-import eu.tailoringexpert.domain.IdentifierEntity;
-import eu.tailoringexpert.domain.BaseCatalogChapterEntity;
-import lombok.extern.log4j.Log4j2;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.ZonedDateTime;
-import java.util.Collection;
-import java.util.stream.Stream;
-
 import static eu.tailoringexpert.domain.Phase.A;
 import static java.util.Arrays.asList;
 import static java.util.Set.of;
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.ZonedDateTime;
+import java.util.Collection;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.transaction.annotation.Transactional;
+
+import eu.tailoringexpert.domain.BaseCatalogChapterEntity;
+import eu.tailoringexpert.domain.BaseCatalogEntity;
+import eu.tailoringexpert.domain.BaseCatalogVersionProjection;
+import eu.tailoringexpert.domain.BaseRequirementEntity;
+import eu.tailoringexpert.domain.DRDEntity;
+import eu.tailoringexpert.domain.IdentifierEntity;
+import lombok.extern.log4j.Log4j2;
+
 @Log4j2
-@SpringJUnitConfig({DBConfiguration.class})
+@SpringJUnitConfig({ DBConfiguration.class })
 @Transactional
 class BaseCatalogRepositoryTest {
 
@@ -55,28 +56,27 @@ class BaseCatalogRepositoryTest {
     void save_ValidBaseCatalog_BaseCatalogSaved() {
         // arrange
         BaseRequirementEntity requirement = BaseRequirementEntity.builder()
-            .phase(A)
-            .text("First requirement")
-            .identifiers(Stream.of(
-                    IdentifierEntity.builder()
-                        .type("W")
-                        .limitations(of("SAT"))
-                        .level(4)
-                        .build()
-                ).collect(toSet())
-            )
-            .build();
+                .phase(A)
+                .text("First requirement")
+                .identifiers(Stream.of(
+                        IdentifierEntity.builder()
+                                .type("W")
+                                .limitations(of("SAT"))
+                                .level(4)
+                                .build())
+                        .collect(toSet()))
+                .build();
 
         BaseCatalogChapterEntity toc = BaseCatalogChapterEntity.builder()
-            .requirements(asList(requirement))
-            .name("Chapter 1")
-            .position(1)
-            .build();
+                .requirements(asList(requirement))
+                .name("Chapter 1")
+                .position(1)
+                .build();
 
         BaseCatalogEntity entity = BaseCatalogEntity.builder()
-            .version("7.2")
-            .toc(toc)
-            .build();
+                .version("7.2")
+                .toc(toc)
+                .build();
 
         // act
         BaseCatalogEntity actual = repository.save(entity);
@@ -90,11 +90,11 @@ class BaseCatalogRepositoryTest {
     void findByVersion_BaseCatalogExists_BaseCatalogReturned() {
         // arrange
         repository.save(BaseCatalogEntity.builder()
-            .version("7.2.1")
-            .build());
+                .version("7.2.1")
+                .build());
         repository.save(BaseCatalogEntity.builder()
-            .version("8.2.1")
-            .build());
+                .version("8.2.1")
+                .build());
 
         // act
         BaseCatalogEntity actual = repository.findByVersion("8.2.1", BaseCatalogEntity.class);
@@ -108,27 +108,27 @@ class BaseCatalogRepositoryTest {
     void findCatalogVersionBy_2BaseCatalogExists_ListWith2BaseCatalogsReturned() {
         // arrange
         repository.save(BaseCatalogEntity.builder()
-            .version("7.2.1")
-            .build());
+                .version("7.2.1")
+                .build());
         repository.save(BaseCatalogEntity.builder()
-            .version("8.2.1")
-            .build());
+                .version("8.2.1")
+                .build());
 
         // act
         Collection<BaseCatalogVersionProjection> actual = repository.findCatalogVersionBy();
 
         // assert
         assertThat(actual)
-            .isNotNull()
-            .hasSize(2);
+                .isNotNull()
+                .hasSize(2);
     }
 
     @Test
     void existsByVersion_CatalogNotExists_FalseReturned() {
         // arrange
         repository.save(BaseCatalogEntity.builder()
-            .version("8.2.1")
-            .build());
+                .version("8.2.1")
+                .build());
 
         // act
         boolean actual = repository.existsByVersion("9");
@@ -141,8 +141,8 @@ class BaseCatalogRepositoryTest {
     void existsByVersion_CatalogExists_TrueReturned() {
         // arrange
         repository.save(BaseCatalogEntity.builder()
-            .version("8.2.1")
-            .build());
+                .version("8.2.1")
+                .build());
 
         // act
         boolean actual = repository.existsByVersion("8.2.1");
@@ -155,38 +155,38 @@ class BaseCatalogRepositoryTest {
     void findCatalogByVersion_VersionNotExist_NullReturned() {
         // arrange
         repository.save(BaseCatalogEntity.builder()
-            .version("7.2.1")
-            .build());
+                .version("7.2.1")
+                .build());
 
         repository.save(BaseCatalogEntity.builder()
-            .version("8.2.1")
-            .build());
+                .version("8.2.1")
+                .build());
 
         // act
         BaseCatalogVersionProjection actual = repository.findCatalogByVersion("9.2.1");
 
         // assert
         assertThat(actual)
-            .isNull();
+                .isNull();
     }
 
     @Test
     void findCatalogByVersion_2BaseCatalogExistsVersionExist_CorrectVersionReturned() {
         // arrange
         repository.save(BaseCatalogEntity.builder()
-            .version("7.2.1")
-            .build());
+                .version("7.2.1")
+                .build());
 
         repository.save(BaseCatalogEntity.builder()
-            .version("8.2.1")
-            .build());
+                .version("8.2.1")
+                .build());
 
         // act
         BaseCatalogVersionProjection actual = repository.findCatalogByVersion("8.2.1");
 
         // assert
         assertThat(actual)
-            .isNotNull();
+                .isNotNull();
     }
 
     @Test
@@ -208,8 +208,8 @@ class BaseCatalogRepositoryTest {
         ZonedDateTime now = ZonedDateTime.now();
 
         repository.save(BaseCatalogEntity.builder()
-            .version("8.2.1")
-            .build());
+                .version("8.2.1")
+                .build());
 
         // act
         int actual = repository.setValidUntilForVersion("8.2.1", now);
@@ -222,28 +222,27 @@ class BaseCatalogRepositoryTest {
     void deleteCatalogByVersion_NonExistingCatalog_BaseCatalogExists() {
         // arrange
         BaseRequirementEntity requirement = BaseRequirementEntity.builder()
-            .phase(A)
-            .text("First requirement")
-            .drds(of(
-                DRDEntity.builder()
-                    .number("DRD-01.01")
-                    .build()
-            ))
-            .build();
+                .phase(A)
+                .text("First requirement")
+                .drds(of(
+                        DRDEntity.builder()
+                                .number("DRD-01.01")
+                                .build()))
+                .build();
 
         BaseCatalogChapterEntity toc = BaseCatalogChapterEntity.builder()
-            .requirements(asList(requirement))
-            .name("Chapter 1")
-            .position(1)
-            .build();
+                .requirements(asList(requirement))
+                .name("Chapter 1")
+                .position(1)
+                .build();
 
         BaseCatalogEntity entity = BaseCatalogEntity.builder()
-            .version("7.2")
-            .toc(toc)
-            .build();
+                .version("7.2")
+                .toc(toc)
+                .build();
         repository.save(entity);
 
-        assert repository.existsByVersion("7.2");
+        assertThat(repository.existsByVersion("7.2")).isTrue();
 
         // act
         repository.deleteByVersion("8.3");
@@ -256,46 +255,42 @@ class BaseCatalogRepositoryTest {
     void deleteCatalogByVersion_TwoCatalogsSameDRD_BaseCatalogDeleted() {
         // arrange
         BaseCatalogEntity catalog72 = BaseCatalogEntity.builder()
-            .version("7.2")
-            .toc(BaseCatalogChapterEntity.builder()
-                .requirements(asList(
-                    BaseRequirementEntity.builder()
-                        .phase(A)
-                        .text("First requirement")
-                        .drds(of(
-                            DRDEntity.builder()
-                                .number("DRD-01.01")
-                                .build()
-                        ))
-                        .build()
-                ))
-                .name("Chapter 1")
-                .position(1)
-                .build())
-            .build();
+                .version("7.2")
+                .toc(BaseCatalogChapterEntity.builder()
+                        .requirements(asList(
+                                BaseRequirementEntity.builder()
+                                        .phase(A)
+                                        .text("First requirement")
+                                        .drds(of(
+                                                DRDEntity.builder()
+                                                        .number("DRD-01.01")
+                                                        .build()))
+                                        .build()))
+                        .name("Chapter 1")
+                        .position(1)
+                        .build())
+                .build();
         repository.save(catalog72);
-        assert repository.existsByVersion("7.2");
+        assertThat(repository.existsByVersion("7.2")).isTrue();
 
         BaseCatalogEntity catalog83 = BaseCatalogEntity.builder()
-            .version("8.3")
-            .toc(BaseCatalogChapterEntity.builder()
-                .requirements(asList(
-                    BaseRequirementEntity.builder()
-                        .phase(A)
-                        .text("First requirement")
-                        .drds(of(
-                            DRDEntity.builder()
-                                .number("DRD-01.01")
-                                .build()
-                        ))
-                        .build()
-                ))
-                .name("Chapter 1")
-                .position(1)
-                .build())
-            .build();
+                .version("8.3")
+                .toc(BaseCatalogChapterEntity.builder()
+                        .requirements(asList(
+                                BaseRequirementEntity.builder()
+                                        .phase(A)
+                                        .text("First requirement")
+                                        .drds(of(
+                                                DRDEntity.builder()
+                                                        .number("DRD-01.01")
+                                                        .build()))
+                                        .build()))
+                        .name("Chapter 1")
+                        .position(1)
+                        .build())
+                .build();
         repository.save(catalog83);
-        assert repository.existsByVersion("8.3");
+        assertThat(repository.existsByVersion("8.3")).isTrue();
 
         // act
         repository.deleteByVersion("8.3");
@@ -306,4 +301,3 @@ class BaseCatalogRepositoryTest {
     }
 
 }
-

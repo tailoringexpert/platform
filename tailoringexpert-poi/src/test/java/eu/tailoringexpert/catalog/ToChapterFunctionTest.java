@@ -21,15 +21,9 @@
  */
 package eu.tailoringexpert.catalog;
 
-import eu.tailoringexpert.FileSaver;
-import eu.tailoringexpert.TailoringexpertException;
-import eu.tailoringexpert.domain.*;
-import lombok.extern.log4j.Log4j2;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.Mockito.mock;
 
 import java.io.InputStream;
 import java.util.Map;
@@ -37,10 +31,22 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-import static java.util.Objects.nonNull;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.mockito.Mockito.mock;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import eu.tailoringexpert.FileSaver;
+import eu.tailoringexpert.TailoringexpertException;
+import eu.tailoringexpert.domain.BaseRequirement;
+import eu.tailoringexpert.domain.Chapter;
+import eu.tailoringexpert.domain.DRD;
+import eu.tailoringexpert.domain.Document;
+import eu.tailoringexpert.domain.Identifier;
+import eu.tailoringexpert.domain.Logo;
+import eu.tailoringexpert.domain.Reference;
+import lombok.extern.log4j.Log4j2;
 
 @Log4j2
 class ToChapterFunctionTest {
@@ -50,7 +56,6 @@ class ToChapterFunctionTest {
     Function<Sheet, Map<String, DRD>> toDRDMappingMock;
     Function<Sheet, Map<String, Logo>> toLogoMappingMock;
     Function<Sheet, Map<String, Document>> toDocumentFunctionMock;
-
 
     Function<String, Identifier> toIdentifierFunctionMock;
 
@@ -72,14 +77,13 @@ class ToChapterFunctionTest {
         this.chapterConsumerMock = mock(BiConsumer.class);
 
         this.toFunction = new ToChapterFunction(
-            this.toDRDMappingMock,
-            this.toLogoMappingMock,
-            this.toDocumentFunctionMock,
-            this.toIdentifierFunctionMock,
-            this.toLogoFunctionMock,
-            this.toReferenceFunctionMock,
-            this.chapterConsumerMock
-        );
+                this.toDRDMappingMock,
+                this.toLogoMappingMock,
+                this.toDocumentFunctionMock,
+                this.toIdentifierFunctionMock,
+                this.toLogoFunctionMock,
+                this.toReferenceFunctionMock,
+                this.chapterConsumerMock);
     }
 
     @Test
@@ -87,19 +91,18 @@ class ToChapterFunctionTest {
         // arrange
         Workbook wb = null;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             wb = WorkbookFactory.create(is);
         }
 
         ToChapterFunction noMocksToFunction = new ToChapterFunction(
-            new ToDRDMappingFunction(),
-            new ToLogoMappingFunction(),
-            new ToDocumentMappingFunction(),
-            new ToIdentifierFunction(),
-            new ToLogoFunction(),
-            new ToReferenceFunction(),
-            new BuildingChapterConsumer()
-        );
+                new ToDRDMappingFunction(),
+                new ToLogoMappingFunction(),
+                new ToDocumentMappingFunction(),
+                new ToIdentifierFunction(),
+                new ToLogoFunction(),
+                new ToReferenceFunction(),
+                new BuildingChapterConsumer());
 
         // act
         Chapter<BaseRequirement> actual = noMocksToFunction.apply(wb.getSheetAt(0));
@@ -115,19 +118,18 @@ class ToChapterFunctionTest {
         // arrange
         Workbook wb = null;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog_requirement_without_phase.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             wb = WorkbookFactory.create(is);
         }
 
         ToChapterFunction noMocksToFunction = new ToChapterFunction(
-            new ToDRDMappingFunction(),
-            new ToLogoMappingFunction(),
-            new ToDocumentMappingFunction(),
-            new ToIdentifierFunction(),
-            new ToLogoFunction(),
-            new ToReferenceFunction(),
-            new BuildingChapterConsumer()
-        );
+                new ToDRDMappingFunction(),
+                new ToLogoMappingFunction(),
+                new ToDocumentMappingFunction(),
+                new ToIdentifierFunction(),
+                new ToLogoFunction(),
+                new ToReferenceFunction(),
+                new BuildingChapterConsumer());
 
         // act
         Workbook finalWb = wb;
@@ -135,8 +137,8 @@ class ToChapterFunctionTest {
 
         // assert
         assertThat(actual)
-            .isInstanceOf(TailoringexpertException.class)
-            .hasMessage("Could not convert worksheet chapter row 3");
+                .isInstanceOf(TailoringexpertException.class)
+                .hasMessage("Could not convert worksheet chapter row 3");
     }
 
 }

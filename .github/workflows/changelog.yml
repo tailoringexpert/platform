@@ -19,13 +19,13 @@ jobs:
         id: release_version
         run: |
           RAW_VERSION=${{ steps.pom_version.outputs.version }}
-    
+
           RELEASE_VERSION=${RAW_VERSION%-SNAPSHOT}
           RELEASE_VERSION=${RELEASE_VERSION%-snapshot}
-    
+
           echo "Release Version: $RELEASE_VERSION"
-    
-          echo "version=$RELEASE_VERSION" >> $GITHUB_OUTPUT     
+
+          echo "version=$RELEASE_VERSION" >> $GITHUB_OUTPUT
 
       - name: Create tag
         uses: actions/github-script@v9
@@ -54,7 +54,7 @@ jobs:
       - name: Commit and push changelog
         if: ${{ github.event_name != 'pull_request' }}
         run: |
-          if [[ `git status --porcelain CHANGELOG.md` ]]; then
+          if [[ -n $(git status --porcelain CHANGELOG.md) ]]; then
             git config --global user.name 'github-actions'
             git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add CHANGELOG.md

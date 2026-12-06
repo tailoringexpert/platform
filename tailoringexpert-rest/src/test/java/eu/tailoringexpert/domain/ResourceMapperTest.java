@@ -30,7 +30,6 @@ import static java.lang.Boolean.TRUE;
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Paths.get;
 import static java.util.Arrays.asList;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -463,7 +462,7 @@ class ResourceMapperTest {
         // arrange
         byte[] data;
         try (InputStream is = newInputStream(get("src/test/resources/screeningsheet_0d.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 

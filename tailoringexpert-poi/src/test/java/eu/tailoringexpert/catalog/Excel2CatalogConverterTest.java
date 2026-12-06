@@ -21,24 +21,24 @@
  */
 package eu.tailoringexpert.catalog;
 
-import eu.tailoringexpert.domain.BaseRequirement;
-import eu.tailoringexpert.domain.Catalog;
-import eu.tailoringexpert.domain.Chapter;
-import lombok.extern.log4j.Log4j2;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.io.InputStream;
-import java.util.function.Function;
-
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+
+import java.io.InputStream;
+import java.util.function.Function;
+
+import org.apache.poi.ss.usermodel.Sheet;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import eu.tailoringexpert.domain.BaseRequirement;
+import eu.tailoringexpert.domain.Catalog;
+import eu.tailoringexpert.domain.Chapter;
+import lombok.extern.log4j.Log4j2;
 
 @Log4j2
 class Excel2CatalogConverterTest {
@@ -48,10 +48,9 @@ class Excel2CatalogConverterTest {
 
     @BeforeEach
     void setup() {
-        this.toChapterMock = mock(Function.class);
+        this.toChapterMock = mock();
         this.toFunction = new Excel2CatalogConverter(
-            this.toChapterMock
-        );
+                this.toChapterMock);
     }
 
     @Test
@@ -59,7 +58,7 @@ class Excel2CatalogConverterTest {
         // arrange
         byte[] data;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -70,8 +69,8 @@ class Excel2CatalogConverterTest {
 
         // assert
         assertThat(actual)
-            .isInstanceOf(RuntimeException.class)
-            .hasMessage("exception test");
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("exception test");
     }
 
     @Test
@@ -79,7 +78,7 @@ class Excel2CatalogConverterTest {
         // arrange
         byte[] data;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 

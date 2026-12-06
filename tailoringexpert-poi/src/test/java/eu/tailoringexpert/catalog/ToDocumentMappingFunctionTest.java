@@ -21,18 +21,18 @@
  */
 package eu.tailoringexpert.catalog;
 
-import eu.tailoringexpert.domain.Document;
-import lombok.extern.log4j.Log4j2;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.InputStream;
+import java.util.Map;
+
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
-import java.util.Map;
-
-import static java.util.Objects.nonNull;
-
+import eu.tailoringexpert.domain.Document;
+import lombok.extern.log4j.Log4j2;
 
 @Log4j2
 class ToDocumentMappingFunctionTest {
@@ -48,10 +48,9 @@ class ToDocumentMappingFunctionTest {
         // arrange
         Workbook wb = null;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             wb = WorkbookFactory.create(is);
         }
-
 
         // act
         Map<String, Document> actual = toFunction.apply(wb.getSheet("AD"));

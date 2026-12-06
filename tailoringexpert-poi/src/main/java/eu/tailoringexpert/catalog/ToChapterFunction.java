@@ -172,12 +172,12 @@ public class ToChapterFunction implements Function<Sheet, Chapter<BaseRequiremen
                 .stream()
                 .map(String.class::cast)
                 .map(drds::get)
-                .collect(collectingAndThen(toCollection(LinkedList::new), d -> !d.isEmpty() ? d : null)))
+                .collect(collectingAndThen(toCollection(LinkedList::new), d -> d.isEmpty() ? null: d)))
             .applicableDocuments(list(new StringTokenizer(row.getCell(7, CREATE_NULL_AS_BLANK).getStringCellValue().trim(), "\n"))
                 .stream()
                 .map(String.class::cast)
                 .map(documents::get)
-                .collect(collectingAndThen(toCollection(LinkedList::new), d -> !d.isEmpty() ? d : null)))
+                .collect(collectingAndThen(toCollection(LinkedList::new), d -> d.isEmpty() ? null: d)))
             .reference(reference)
             .build();
     }

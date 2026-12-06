@@ -35,9 +35,9 @@ import static java.time.ZoneId.systemDefault;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyMap;
 import static java.util.Locale.GERMANY;
-import static java.util.Objects.nonNull;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -301,7 +301,7 @@ class CatalogControllerTest {
         byte[] data;
         // file content not important. only size of byte[]
         try (InputStream is = newInputStream(Paths.get("src/test/resources/screeningsheet_0d.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
         given(serviceMock.createCatalog("8.2.1"))
@@ -347,7 +347,7 @@ class CatalogControllerTest {
         byte[] data;
         // file content not important. only size of byte[]
         try (InputStream is = newInputStream(Paths.get("src/test/resources/basecatalog.xlsx"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
         given(serviceMock.createCatalogExcel("8.2.1"))
@@ -393,7 +393,7 @@ class CatalogControllerTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = newInputStream(Paths.get("src/test/resources/basecatalog.json"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             JavaType type = objectMapper.getTypeFactory()
                     .constructParametricType(Catalog.class, BaseRequirement.class);
             catalog = objectMapper.readValue(is, type);
@@ -438,7 +438,7 @@ class CatalogControllerTest {
         byte[] data;
         // file content not important. only size of byte[]
         try (InputStream is = newInputStream(Paths.get("src/test/resources/screeningsheet_0d.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
         ByteArrayOutputStream os = new ByteArrayOutputStream();
@@ -613,7 +613,7 @@ class CatalogControllerTest {
         byte[] data;
         // file content not important. only size of byte[]
         try (InputStream is = newInputStream(Paths.get("src/test/resources/screeningsheet_0d.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
         given(serviceMock.createCatalog("8.2.1", "9.0.0"))
@@ -664,7 +664,7 @@ class CatalogControllerTest {
         byte[] data;
         // file content not important. only size of byte[]
         try (InputStream is = newInputStream(Paths.get("src/test/resources/screeningsheet_0d.pdf"))) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
         given(serviceMock.createCatalog("8.2.1", revised))

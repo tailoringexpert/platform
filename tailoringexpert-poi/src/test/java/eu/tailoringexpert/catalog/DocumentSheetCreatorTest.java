@@ -76,7 +76,7 @@ class DocumentSheetCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/catalog_8.2.2.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                 is,
                 objectMapper.getTypeFactory()

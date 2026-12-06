@@ -21,7 +21,6 @@
  */
 package eu.tailoringexpert.catalog;
 
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -98,7 +97,7 @@ class BaseCatalogExcelDocumentCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()
@@ -127,7 +126,7 @@ class BaseCatalogExcelDocumentCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()

@@ -42,8 +42,8 @@ import static java.util.stream.Collectors.toUnmodifiableSet;
 @Log4j2
 public class DRDApplicablePredicate implements BiPredicate<String, Collection<Phase>> {
 
-    private Map<Phase, Collection<String>> phase2Milestones;
-    private Collection<String> milestones;
+    private final Map<Phase, Collection<String>> phase2Milestones;
+    private final Collection<String> milestones;
 
     public DRDApplicablePredicate(Map<Phase, Collection<String>> phase2Milestones) {
         this.phase2Milestones = phase2Milestones;

@@ -146,7 +146,7 @@ public class TenantFactory {
         Matcher m = p.matcher(key);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
-            String name = null == m.group(1) ? m.group(2) : m.group(1);
+            String name = m.group(m.group(1) == null ? 2 : 1);
             String value = ofNullable(System.getProperty(name)).orElse(System.getenv(name));
             m.appendReplacement(sb, isNull(value) ? "" : Matcher.quoteReplacement(value));
         }

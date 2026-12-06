@@ -21,23 +21,22 @@
  */
 package eu.tailoringexpert.catalog;
 
-import eu.tailoringexpert.FileSaver;
-import eu.tailoringexpert.TailoringexpertException;
-import eu.tailoringexpert.domain.BaseRequirement;
-import eu.tailoringexpert.domain.Catalog;
-import lombok.extern.log4j.Log4j2;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
-
-import java.io.InputStream;
-
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static tools.jackson.databind.DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT;
 import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
 
+import java.io.InputStream;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import eu.tailoringexpert.FileSaver;
+import eu.tailoringexpert.TailoringexpertException;
+import eu.tailoringexpert.domain.BaseRequirement;
+import eu.tailoringexpert.domain.Catalog;
+import lombok.extern.log4j.Log4j2;
+import tools.jackson.databind.json.JsonMapper;
 
 @Log4j2
 class Excel2CatalogConverterIntegrationTest {
@@ -50,27 +49,24 @@ class Excel2CatalogConverterIntegrationTest {
     @BeforeEach
     void setup() {
         this.objectMapper = JsonMapper.builder()
-            .findAndAddModules()
-            .disable(FAIL_ON_UNKNOWN_PROPERTIES)
-            .disable(ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
-            .build();
+                .findAndAddModules()
+                .disable(FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
+                .build();
 
         this.fileSaver = new FileSaver("target");
 
         ToChapterFunction toChapterFunction = new ToChapterFunction(
-            new ToDRDMappingFunction(),
-            new ToLogoMappingFunction(),
-            new ToDocumentMappingFunction(),
-            new ToIdentifierFunction(),
-            new ToLogoFunction(),
-            new ToReferenceFunction(),
-            new BuildingChapterConsumer()
-        );
+                new ToDRDMappingFunction(),
+                new ToLogoMappingFunction(),
+                new ToDocumentMappingFunction(),
+                new ToIdentifierFunction(),
+                new ToLogoFunction(),
+                new ToReferenceFunction(),
+                new BuildingChapterConsumer());
 
         this.toFunction = new Excel2CatalogConverter(
-            toChapterFunction
-        );
-
+                toChapterFunction);
 
     }
 
@@ -79,7 +75,7 @@ class Excel2CatalogConverterIntegrationTest {
         // arrange
         byte[] data;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -88,12 +84,11 @@ class Excel2CatalogConverterIntegrationTest {
 
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
-                is,
-                objectMapper.getTypeFactory()
-                    .constructParametricType(Catalog.class, BaseRequirement.class)
-            );
+                    is,
+                    objectMapper.getTypeFactory()
+                            .constructParametricType(Catalog.class, BaseRequirement.class));
         }
 
         // assert
@@ -106,7 +101,7 @@ class Excel2CatalogConverterIntegrationTest {
         // arrange
         byte[] data;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog_without_header.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -115,12 +110,11 @@ class Excel2CatalogConverterIntegrationTest {
 
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
-                is,
-                objectMapper.getTypeFactory()
-                    .constructParametricType(Catalog.class, BaseRequirement.class)
-            );
+                    is,
+                    objectMapper.getTypeFactory()
+                            .constructParametricType(Catalog.class, BaseRequirement.class));
         }
 
         // assert
@@ -133,7 +127,7 @@ class Excel2CatalogConverterIntegrationTest {
         // arrange
         byte[] data;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog_requirement_without_phase.xlsx")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             data = is.readAllBytes();
         }
 
@@ -142,7 +136,7 @@ class Excel2CatalogConverterIntegrationTest {
 
         // assert
         assertThat(actual)
-            .isInstanceOf(TailoringexpertException.class)
-            .hasMessage("Could not convert worksheet chapter row 3");
+                .isInstanceOf(TailoringexpertException.class)
+                .hasMessage("Could not convert worksheet chapter row 3");
     }
 }

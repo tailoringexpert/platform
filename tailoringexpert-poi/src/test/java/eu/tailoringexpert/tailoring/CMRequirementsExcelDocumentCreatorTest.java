@@ -21,15 +21,21 @@
  */
 package eu.tailoringexpert.tailoring;
 
-import eu.tailoringexpert.FileSaver;
-import eu.tailoringexpert.domain.*;
-import eu.tailoringexpert.renderer.RendererRequestConfiguration;
-import lombok.extern.log4j.Log4j2;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-import tools.jackson.databind.json.JsonMapper;
+import static eu.tailoringexpert.domain.Phase.A;
+import static eu.tailoringexpert.domain.Phase.B;
+import static eu.tailoringexpert.domain.Phase.C;
+import static eu.tailoringexpert.domain.Phase.D;
+import static eu.tailoringexpert.domain.Phase.E;
+import static eu.tailoringexpert.domain.Phase.F;
+import static eu.tailoringexpert.domain.Phase.ZERO;
+import static java.util.Arrays.asList;
+import static java.util.Collections.unmodifiableCollection;
+import static java.util.List.of;
+import static java.util.Map.ofEntries;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static tools.jackson.databind.DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT;
+import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -45,16 +51,25 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
-import static eu.tailoringexpert.domain.Phase.*;
-import static java.util.Arrays.asList;
-import static java.util.Collections.unmodifiableCollection;
-import static java.util.List.of;
-import static java.util.Map.ofEntries;
-import static java.util.Objects.nonNull;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static tools.jackson.databind.DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT;
-import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import eu.tailoringexpert.FileSaver;
+import eu.tailoringexpert.domain.Catalog;
+import eu.tailoringexpert.domain.Chapter;
+import eu.tailoringexpert.domain.DRD;
+import eu.tailoringexpert.domain.DRDProvider;
+import eu.tailoringexpert.domain.DocumentSignature;
+import eu.tailoringexpert.domain.DocumentSignatureState;
+import eu.tailoringexpert.domain.File;
+import eu.tailoringexpert.domain.Phase;
+import eu.tailoringexpert.domain.Tailoring;
+import eu.tailoringexpert.domain.TailoringRequirement;
+import eu.tailoringexpert.renderer.RendererRequestConfiguration;
+import lombok.extern.log4j.Log4j2;
+import tools.jackson.databind.json.JsonMapper;
 
 @Log4j2
 class CMRequirementsExcelDocumentCreatorTest {
@@ -64,35 +79,33 @@ class CMRequirementsExcelDocumentCreatorTest {
     BiFunction<Chapter<TailoringRequirement>, Collection<Phase>, Map<DRD, Set<String>>> drdProviderMock;
     private CMRequirementsExcelDocumentCreator creator;
 
-
     @BeforeEach
     void setup() {
         this.objectMapper = JsonMapper.builder()
-            .findAndAddModules()
-            .disable(FAIL_ON_UNKNOWN_PROPERTIES)
-            .disable(ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
-            .build();
+                .findAndAddModules()
+                .disable(FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)
+                .build();
 
         this.fileSaver = new FileSaver("target");
 
-        this.drdProviderMock =
-            new DRDProvider(
+        this.drdProviderMock = new DRDProvider(
                 (Predicate<TailoringRequirement>) requirement -> ((TailoringRequirement) requirement).getSelected(),
                 new DRDApplicablePredicate(ofEntries(
-                    new SimpleEntry<>(ZERO, unmodifiableCollection(asList("MDR"))),
-                    new SimpleEntry<>(A, unmodifiableCollection(asList("SRR"))),
-                    new SimpleEntry<>(B, unmodifiableCollection(asList("PDR"))),
-                    new SimpleEntry<>(C, unmodifiableCollection(asList("CDR"))),
-                    new SimpleEntry<>(D, unmodifiableCollection(asList("AR", "DRB", "FRR", "LRR"))),
-                    new SimpleEntry<>(E, unmodifiableCollection(asList("ORR"))),
-                    new SimpleEntry<>(F, unmodifiableCollection(asList("EOM")))
-                )));
+                        new SimpleEntry<>(ZERO, unmodifiableCollection(asList("MDR"))),
+                        new SimpleEntry<>(A, unmodifiableCollection(asList("SRR"))),
+                        new SimpleEntry<>(B, unmodifiableCollection(asList("PDR"))),
+                        new SimpleEntry<>(C, unmodifiableCollection(asList("CDR"))),
+                        new SimpleEntry<>(D, unmodifiableCollection(asList("AR", "DRB", "FRR", "LRR"))),
+                        new SimpleEntry<>(E, unmodifiableCollection(asList("ORR"))),
+                        new SimpleEntry<>(F, unmodifiableCollection(asList("EOM"))))));
         this.creator = new CMRequirementsExcelDocumentCreator(
-            () -> RendererRequestConfiguration.builder()
-                .id("unittest")
-                .name("unittest")
-                .templateHome("src/test/resources/")
-                .build(), this.drdProviderMock);
+                () -> RendererRequestConfiguration.builder()
+                        .id("unittest")
+                        .name("unittest")
+                        .templateHome("src/test/resources/")
+                        .build(),
+                this.drdProviderMock);
     }
 
     @Test
@@ -100,36 +113,33 @@ class CMRequirementsExcelDocumentCreatorTest {
         // arrange
         Catalog<TailoringRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/tailoringkatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
-                is,
-                objectMapper.getTypeFactory()
-                    .constructParametricType(Catalog.class, TailoringRequirement.class)
-            );
+                    is,
+                    objectMapper.getTypeFactory()
+                            .constructParametricType(Catalog.class, TailoringRequirement.class));
         }
 
         Collection<DocumentSignature> zeichnungen = of(
-            DocumentSignature.builder()
-                .applicable(true)
-                .faculty("Software")
-                .signee("Hans Dampf")
-                .state(DocumentSignatureState.AGREED)
-                .build()
-        );
+                DocumentSignature.builder()
+                        .applicable(true)
+                        .faculty("Software")
+                        .signee("Hans Dampf")
+                        .state(DocumentSignatureState.AGREED)
+                        .build());
 
         Tailoring tailoring = Tailoring.builder()
-            .catalog(catalog)
-            .signatures(zeichnungen)
-            .phases(of(ZERO, A, B, C, D, E, F))
-            .build();
+                .catalog(catalog)
+                .signatures(zeichnungen)
+                .phases(of(ZERO, A, B, C, D, E, F))
+                .build();
 
         Map<String, Object> parameter = ofEntries(
-            Map.entry("titel", "DRD Catalog"),
-            Map.entry("beschreibung", "BESCHREIBUNG"),
-            Map.entry("PROJEKT", "HRWS"),
-            Map.entry("DATUM", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.YYYY"))),
-            Map.entry("DOKUMENT", "HRWS-RD-PS-1940/DV7")
-        );
+                Map.entry("titel", "DRD Catalog"),
+                Map.entry("beschreibung", "BESCHREIBUNG"),
+                Map.entry("PROJEKT", "HRWS"),
+                Map.entry("DATUM", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.YYYY"))),
+                Map.entry("DOKUMENT", "HRWS-RD-PS-1940/DV7"));
 
         // act
         File actual = creator.createDocument("4711", tailoring, parameter);
@@ -144,36 +154,33 @@ class CMRequirementsExcelDocumentCreatorTest {
         // arrange
         Catalog<TailoringRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/tailoringkatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
-                is,
-                objectMapper.getTypeFactory()
-                    .constructParametricType(Catalog.class, TailoringRequirement.class)
-            );
+                    is,
+                    objectMapper.getTypeFactory()
+                            .constructParametricType(Catalog.class, TailoringRequirement.class));
         }
 
         Collection<DocumentSignature> zeichnungen = of(
-            DocumentSignature.builder()
-                .applicable(true)
-                .faculty("Software")
-                .signee("Hans Dampf")
-                .state(DocumentSignatureState.AGREED)
-                .build()
-        );
+                DocumentSignature.builder()
+                        .applicable(true)
+                        .faculty("Software")
+                        .signee("Hans Dampf")
+                        .state(DocumentSignatureState.AGREED)
+                        .build());
 
         Tailoring tailoring = Tailoring.builder()
-            .catalog(catalog)
-            .signatures(zeichnungen)
-            .phases(of(ZERO, A, B, C, D, E, F))
-            .build();
+                .catalog(catalog)
+                .signatures(zeichnungen)
+                .phases(of(ZERO, A, B, C, D, E, F))
+                .build();
 
         Map<String, Object> parameter = ofEntries(
-            Map.entry("titel", "DRD Catalog"),
-            Map.entry("beschreibung", "BESCHREIBUNG"),
-            Map.entry("PROJEKT", "HRWS"),
-            Map.entry("DATUM", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.YYYY"))),
-            Map.entry("DOKUMENT", "HRWS-RD-PS-1940/DV7")
-        );
+                Map.entry("titel", "DRD Catalog"),
+                Map.entry("beschreibung", "BESCHREIBUNG"),
+                Map.entry("PROJEKT", "HRWS"),
+                Map.entry("DATUM", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.YYYY"))),
+                Map.entry("DOKUMENT", "HRWS-RD-PS-1940/DV7"));
 
         // act
         File actual;

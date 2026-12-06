@@ -26,7 +26,6 @@ import static eu.tailoringexpert.domain.Phase.B;
 import static eu.tailoringexpert.domain.Phase.C;
 import static eu.tailoringexpert.domain.Phase.D;
 import static eu.tailoringexpert.domain.Phase.ZERO;
-import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static tools.jackson.databind.DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT;
 import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
@@ -81,7 +80,7 @@ class RequirementsSheetCreatorTest {
         // arrange
         Catalog<BaseRequirement> catalog;
         try (InputStream is = this.getClass().getResourceAsStream("/basecatalog.json")) {
-            assert nonNull(is);
+            assertThat(is).isNotNull();
             catalog = objectMapper.readValue(
                     is,
                     objectMapper.getTypeFactory()
