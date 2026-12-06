@@ -5,7 +5,7 @@ tailoringexpert:
     attachment: ${ATTACHMENT_HOME:target/attachments}
     matrix: ${MATRIX_HOME:target/matrix}
     tenant: ${TENANT_CONFIG_HOME:${user.home}/apps/tailoring/tenants}
-  mix-ins: ${MIXINS:}    
+  mix-ins: ${MIXINS:}
   # mix-ins: [ "eu.tailoringexpert.domain.TailoringCatalogChapterResource:eu.tailoringexpert.domain.TailoringCatalogChapterResourcePrimevueMixIn" ]
 management:
   endpoints:
@@ -14,25 +14,25 @@ management:
         include: restart,health,info
   endpoint:
     restart:
-      enabled: 'true'
+      enabled: "true"
 spring:
   jpa:
-    generate-ddl: 'false'
+    generate-ddl: "false"
     hibernate:
       ddl-auto: none
     database-platform: ${DEFAULT_DATASOURCE_DATABASE_PLATFORM:org.hibernate.dialect.MariaDBDialect}
     database: ${DEFAULT_DATASOURCE_DATABASE:MYSQL}
-    show-sql: 'false'
+    show-sql: "false"
   servlet:
     encoding:
-      force: 'true'
+      force: "true"
       charset: UTF-8
-      enabled: 'true'
+      enabled: "true"
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: 7MB
+      max-request-size: 7MB
   main:
-    allow-bean-definition-overriding: 'true'
+    allow-bean-definition-overriding: "true"
   datasource:
     driver-class-name: ${DEFAULT_DATASOURCE_DRIVER_CLASS:org.mariadb.jdbc.Driver}
     password: ${DEFAULT_DATASOURCE_PASSWORD:test1234}
@@ -40,9 +40,9 @@ spring:
     url: ${DEFAULT_DATASOURCE_URL:jdbc:mariadb://localhost:3306/tailoringexpert}
   cloud:
     config:
-      enabled: 'false'
+      enabled: "false"
       import-check:
-        enabled: 'false'
+        enabled: "false"
   application:
     name: tailoringexpert-api
 server:
