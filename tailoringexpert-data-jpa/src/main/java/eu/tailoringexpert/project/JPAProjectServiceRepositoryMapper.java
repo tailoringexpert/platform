@@ -107,6 +107,7 @@ public abstract class JPAProjectServiceRepositoryMapper {
     @Mapping(target = "catalogVersion", source = "entity.catalog.version")
     @Mapping(target = "state", source = "entity.state")
     @Mapping(target = "issue", source = "entity.issue")
+    @Mapping(target = "matrix", source = "entity.matrix.name")
     abstract TailoringInformation getProjectInformationen(TailoringEntity entity);
 
     @Mapping(target = "data", ignore = true)

@@ -21,6 +21,7 @@
  */
 package eu.tailoringexpert.project;
 
+import eu.tailoringexpert.domain.MatrixFile;
 import eu.tailoringexpert.domain.ScreeningSheet;
 import eu.tailoringexpert.domain.SelectionVector;
 import lombok.Builder;
@@ -34,6 +35,7 @@ public class ProjectCreationRequest {
     ScreeningSheet screeningSheet;
     SelectionVector selectionVector;
     String note;
-    byte[] matrix;
-
+    String matrixName;
+    // byte[] matrix;
+    MatrixFile matrix;
 }

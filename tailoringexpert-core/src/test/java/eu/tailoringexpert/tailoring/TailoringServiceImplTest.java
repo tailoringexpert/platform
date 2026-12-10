@@ -83,6 +83,7 @@ import eu.tailoringexpert.domain.Chapter;
 import eu.tailoringexpert.domain.DocumentSignature;
 import eu.tailoringexpert.domain.DocumentSignatureState;
 import eu.tailoringexpert.domain.File;
+import eu.tailoringexpert.domain.MatrixFile;
 import eu.tailoringexpert.domain.Note;
 import eu.tailoringexpert.domain.Project;
 import eu.tailoringexpert.domain.ScreeningSheet;
@@ -869,9 +870,10 @@ class TailoringServiceImplTest {
                         .build())
                 .build();
 
-        Optional<byte[]> matrix = of("dummy content".getBytes());
+        Optional<MatrixFile> matrix = of(
+                MatrixFile.builder().name("dummy.xlsx").data("dummy content".getBytes()).build());
         Map<String, Collection<ImportRequirement>> matrixRequirements = Map.of();
-        given(tailoringAnforderungFileReaderMock.apply(matrix.get()))
+        given(tailoringAnforderungFileReaderMock.apply(matrix.get().getData()))
                 .willReturn(matrixRequirements);
 
         List<DocumentSignature> defaultZeichnungen = Collections.emptyList();

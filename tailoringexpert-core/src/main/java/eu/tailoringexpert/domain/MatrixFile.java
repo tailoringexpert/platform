@@ -21,18 +21,15 @@
  */
 package eu.tailoringexpert.domain;
 
+import java.io.Serializable;
 import java.time.ZonedDateTime;
 
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 @Builder
-public class MatrixFile {
+public class MatrixFile implements Serializable {
     private static final long serialVersionUID = 629934818L;
 
     /**

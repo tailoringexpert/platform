@@ -31,6 +31,7 @@ import java.util.Optional;
 import eu.tailoringexpert.TailoringexpertException;
 import eu.tailoringexpert.domain.BaseRequirement;
 import eu.tailoringexpert.domain.Catalog;
+import eu.tailoringexpert.domain.MatrixFile;
 import eu.tailoringexpert.domain.Project;
 import eu.tailoringexpert.domain.ProjectInformation;
 import eu.tailoringexpert.domain.ProjectState;
@@ -66,7 +67,7 @@ public class ProjectServiceImpl implements ProjectService {
      */
     @Override
     public CreateProjectTO createProject(String catalogVersion, byte[] screeningSheetData,
-            SelectionVector applicableSelectionVector, String note, Optional<byte[]> matrixFileRawData) {
+            SelectionVector applicableSelectionVector, String note, Optional<MatrixFile> matrix) {
         log.traceEntry(() -> catalogVersion);
 
         ScreeningSheet screeningSheet = screeningSheetService.createScreeningSheet(screeningSheetData);
@@ -79,7 +80,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         Catalog<BaseRequirement> catalog = repository.getBaseCatalog(catalogVersion);
         Tailoring tailoring = tailoringService.createTailoring("master", "1000", screeningSheet,
-                applicableSelectionVector, note, catalog, matrixFileRawData);
+                applicableSelectionVector, note, catalog, matrix);
 
         Project project = repository.createProject(Project.builder()
                 .screeningSheet(screeningSheet)
@@ -129,7 +130,7 @@ public class ProjectServiceImpl implements ProjectService {
      */
     @Override
     public Optional<Tailoring> addTailoring(String project, String catalog, byte[] screeningSheetData,
-            SelectionVector applicableSelectionVector, String note, Optional<byte[]> matrixFileRawData) {
+            SelectionVector applicableSelectionVector, String note, Optional<MatrixFile> matrix) {
         log.traceEntry(() -> project, () -> catalog);
 
         Optional<Project> oProject = repository.getProject(project);
@@ -166,7 +167,7 @@ public class ProjectServiceImpl implements ProjectService {
                 applicableSelectionVector,
                 note,
                 baseCatalog,
-                matrixFileRawData);
+                matrix);
 
         Optional<Tailoring> result = repository.addTailoring(project, tailoring);
         log.traceExit(result.isPresent());

@@ -46,6 +46,7 @@ import eu.tailoringexpert.domain.Catalog;
 import eu.tailoringexpert.domain.Chapter;
 import eu.tailoringexpert.domain.DocumentSignature;
 import eu.tailoringexpert.domain.File;
+import eu.tailoringexpert.domain.MatrixFile;
 import eu.tailoringexpert.domain.Note;
 import eu.tailoringexpert.domain.Phase;
 import eu.tailoringexpert.domain.ScreeningSheet;
@@ -99,12 +100,12 @@ public class TailoringServiceImpl implements TailoringService {
             SelectionVector applicableSelectionVector,
             String note,
             Catalog<BaseRequirement> catalog,
-            Optional<byte[]> matrixFileRawData) {
+            Optional<MatrixFile> matrix) {
         log.traceEntry(() -> name, () -> identifier, screeningSheet::getParameters, () -> applicableSelectionVector,
                 catalog::getVersion);
 
-        Optional<Map<String, Collection<ImportRequirement>>> matrixRequirements = matrixFileRawData.isPresent()
-                ? of(tailoringRequirementFileReader.apply(matrixFileRawData.get()))
+        Optional<Map<String, Collection<ImportRequirement>>> matrixRequirements = matrix.isPresent()
+                ? of(tailoringRequirementFileReader.apply(matrix.get().getData()))
                 : empty();
 
         Catalog<TailoringRequirement> tailoringCatalog = mapper.toTailoringCatalog(
@@ -119,6 +120,7 @@ public class TailoringServiceImpl implements TailoringService {
                 .catalog(tailoringCatalog)
                 .signatures(repository.getDefaultSignatures())
                 .state(TailoringState.CREATED)
+                .matrix(matrix.get())
                 .phases(screeningSheet.getPhases());
 
         Tailoring result = tailoringBuilder

@@ -86,4 +86,9 @@ public class Tailoring implements Serializable {
      * Issue of tailoring.
      */
     private String issue;
+
+    /**
+     * Input matrixfile.
+     */
+    private MatrixFile matrix;
 }

@@ -19,4 +19,5 @@
     <include file="db-tailoringexpert/0.2.4/db.changelog-0.2.4.xml" />
     <include file="db-tailoringexpert/0.2.8/db.changelog-0.2.8.xml" />
     <include file="db-tailoringexpert/0.2.9/db.changelog-0.2.9.xml" />
+    <include file="db-tailoringexpert/0.2.10/db.changelog-0.2.10.xml" />
 </databaseChangeLog>

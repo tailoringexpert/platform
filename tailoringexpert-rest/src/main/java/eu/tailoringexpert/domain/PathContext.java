@@ -21,13 +21,13 @@
  */
 package eu.tailoringexpert.domain;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Value;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Value;
 
 @Value
 @Builder
@@ -44,6 +44,7 @@ public class PathContext {
     String tailoringState;
     String projectState;
     String name;
+    String matrix;
 
     public Map<String, String> parameter() {
         final HashMap<String, String> result = new HashMap<>();
@@ -57,6 +58,7 @@ public class PathContext {
         result.put("tailoringstate", tailoringState);
         result.put("projectstate", projectState);
         result.put("name", name);
+        result.put("matrix", matrix);
         return result;
     }
 }

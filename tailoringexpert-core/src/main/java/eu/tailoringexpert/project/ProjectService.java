@@ -23,6 +23,7 @@ package eu.tailoringexpert.project;
 
 import java.util.Optional;
 
+import eu.tailoringexpert.domain.MatrixFile;
 import eu.tailoringexpert.domain.Project;
 import eu.tailoringexpert.domain.ProjectInformation;
 import eu.tailoringexpert.domain.ProjectState;
@@ -46,12 +47,12 @@ public interface ProjectService {
      * @param applicableSelectionVector electionvector to use for making
      *                                  requirements applicable
      * @param note                      Note on created tailoring
-     * @param matrixFileRawData         raw data of file contaiing requirement
+     * @param matrix                    raw data of file contaiing requirement
      *                                  states to import
      * @return Minimal data of created project
      */
     CreateProjectTO createProject(String catalog, byte[] screeningSheet, SelectionVector applicableSelectionVector,
-            String note, Optional<byte[]> matrixFileRawData);
+            String note, Optional<MatrixFile> matrix);
 
     /**
      * Create a new tailoring and adds to project.
@@ -64,12 +65,12 @@ public interface ProjectService {
      * @param applicableSelectionVector Selectionvector to use for making
      *                                  requirements applicable
      * @param note                      Note on created tailoring
-     * @param matrixFileRawData         raw data of file contaiing requirement
+     * @param matrix                    raw data of file contaiing requirement
      *                                  states to import
      * @return added new tailoring
      */
     Optional<Tailoring> addTailoring(String project, String catalog, byte[] screeningSheetData,
-            SelectionVector applicableSelectionVector, String note, Optional<byte[]> matrixFileRawData);
+            SelectionVector applicableSelectionVector, String note, Optional<MatrixFile> matrix);
 
     /**
      * Create (full) copy of provided project.

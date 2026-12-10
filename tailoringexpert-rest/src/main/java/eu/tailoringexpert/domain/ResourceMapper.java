@@ -34,6 +34,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.mapstruct.AfterMapping;
 import org.mapstruct.BeforeMapping;
@@ -102,6 +103,7 @@ public abstract class ResourceMapper {
     public static final String TAILORING_REQUIREMENTSAPPLICABILITY = "project/{project}/tailoring/{tailoring}/requirements/applicabilty";
     public static final String TAILORING_DIFF = "project/{project}/tailoring/{tailoring}/compare/{cproject}/{ctailoring}";
     public static final String TAILORING_ISSUE = "project/{project}/tailoring/{tailoring}/issue/{issue}";
+    public static final String TAILORING_MATRIX = "project/{project}/tailoring/{tailoring}/matrix";
 
     public static final String BASECATALOG = "catalog";
     public static final String BASECATALOG_VERSION = "catalog/{version}";
@@ -148,6 +150,7 @@ public abstract class ResourceMapper {
     private static final String REL_REQUIREMENTCHANGES = "requirementchanges";
     private static final String REL_TAILORINGDIFF = "tailoringdiff";
     private static final String REL_TAILORINGISSUE = "issue";
+    private static final String REL_MATRIX = "matrix";
 
     @Setter
     private String contextPath;
@@ -218,7 +221,7 @@ public abstract class ResourceMapper {
     protected void updatePathContext(@Context PathContextBuilder pathContext, TailoringInformation domain) {
         pathContext.tailoring(nonNull(domain) ? domain.getName() : null);
         pathContext.catalog(nonNull(domain) ? domain.getCatalogVersion() : null);
-        pathContext.tailoringState(nonNull(domain) ? domain.getState().nextState().name() : null);
+        pathContext.matrix(nonNull(domain) ? domain.getMatrix() : null);
     }
 
     public abstract TailoringResource toResource(@Context PathContextBuilder pathContext, TailoringInformation domain);
@@ -232,7 +235,6 @@ public abstract class ResourceMapper {
         resource.links(asList(
                 createLink(REL_SELF, TAILORING, parameter),
                 createLink(REL_SCREENINGSHEET, TAILORING_SCREENINGSHEET, parameter),
-                createLink(REL_SELECTIONVECTOR, TAILORING_SELECTIONVECTOR, parameter),
                 createLink(REL_SIGNATURE, TAILORING_SIGNATURE, parameter),
                 createLink(REL_DOCUMENT, TAILORING_DOCUMENT, parameter),
                 createLink(REL_TAILORINGCATALOG_DOCUMENT, TAILORING_DOCUMENT_CATALOG, parameter),
@@ -246,7 +248,10 @@ public abstract class ResourceMapper {
                 createLink(REL_STATE, TAILORING_STATE, parameter),
                 createLink(REL_REQUIREMENTAPPLICIBILITY, TAILORING_REQUIREMENTSAPPLICABILITY, parameter),
                 createLink(REL_TAILORINGDIFF, TAILORING_DIFF, parameter),
-                createLink(REL_TAILORINGISSUE, TAILORING_ISSUE, parameter)));
+                createLink(REL_TAILORINGISSUE, TAILORING_ISSUE, parameter),
+
+                parameter.get(REL_MATRIX) != null ? createLink(REL_MATRIX, TAILORING_MATRIX, parameter)
+                        : createLink(REL_SELECTIONVECTOR, TAILORING_SELECTIONVECTOR, parameter)));
     }
 
     // ScreeningSheet
@@ -303,6 +308,10 @@ public abstract class ResourceMapper {
     protected void updatePathContext(@Context PathContextBuilder pathContext, Tailoring domain) {
         pathContext.tailoring(nonNull(domain) ? domain.getName() : null);
         pathContext.catalog(nonNull(domain) ? domain.getCatalog().getVersion() : null);
+        pathContext.matrix(Optional.ofNullable(domain)
+                .map(Tailoring::getMatrix)
+                .map(MatrixFile::getName)
+                .orElse(null));
     }
 
     @Mapping(source = "domain.catalog.version", target = "catalogVersion")

@@ -30,6 +30,7 @@ import eu.tailoringexpert.domain.Catalog;
 import eu.tailoringexpert.domain.Chapter;
 import eu.tailoringexpert.domain.DocumentSignature;
 import eu.tailoringexpert.domain.File;
+import eu.tailoringexpert.domain.MatrixFile;
 import eu.tailoringexpert.domain.Note;
 import eu.tailoringexpert.domain.ScreeningSheet;
 import eu.tailoringexpert.domain.SelectionVector;
@@ -58,13 +59,13 @@ public interface TailoringService {
      * @param note                      note to add to tailoring
      * @param catalog                   Base catalog to use for creating the
      *                                  tailoring
-     * @param matrixFileRawData         raw data of file contaiing requirement
+     * @param matrix                    raw data of file contaiing requirement
      *                                  states to import
      * @return Create tailoring
      */
     Tailoring createTailoring(String name, String identifier, ScreeningSheet screeningSheet,
             SelectionVector applicableSelectionVector, String note, Catalog<BaseRequirement> catalog,
-            Optional<byte[]> matrixFileRawData);
+            Optional<MatrixFile> matrix);
 
     /**
      * Create a requirements document of tailoring.

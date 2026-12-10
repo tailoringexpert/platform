@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="1" author="tailoringexpert">
+        <comment>github issue #561</comment>
+
+        <createTable tableName="MATRIX">
+            <column name="MATRIX_ID" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+
+            <column name="NAME" type="VARCHAR(128)" />
+            <column name="DESCRIPTION" type="VARCHAR(512)" />
+            <column name="DATA" type="${blob_type}" />
+        </createTable>
+
+        <insert tableName="SEQUENCE">
+            <column name="SEQ_NAME" value="SEQ_MATRIX" />
+            <column name="SEQ_COUNT" valueNumeric="1" />
+        </insert>
+
+        <addColumn tableName="TAILORING">
+            <column name="MATRIX_ID" type="BIGINT" />
+        </addColumn>
+
+        <addForeignKeyConstraint constraintName="FK_TAILORING_MATRIX"
+            baseTableName="TAILORING" baseColumnNames="MATRIX_ID"
+            referencedTableName="MATRIX"
+            referencedColumnNames="MATRIX_ID" />
+
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="TAILORING" constraintName="FK_TAILORING_MATRIX" />
+            <dropColumn tableName="TAILORING" columnName="MATRIX_ID" />
+            <dropTable tableName="MATRIX" />
+            <delete tableName="SEQUENCE">
+                <where>SEQ_NAME = 'SEQ_MATRIX'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

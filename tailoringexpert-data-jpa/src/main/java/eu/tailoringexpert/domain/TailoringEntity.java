@@ -144,4 +144,11 @@ public class TailoringEntity implements Serializable {
      */
     @Column(name = "ISSUE")
     private String issue;
+
+    /**
+     * Used matrix file.
+     */
+    @OneToOne(cascade = ALL)
+    @JoinColumn(name = "MATRIX_ID")
+    private MatrixEntity matrix;
 }
