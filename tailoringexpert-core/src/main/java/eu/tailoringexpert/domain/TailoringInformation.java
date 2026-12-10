@@ -57,4 +57,6 @@ public class TailoringInformation implements Serializable {
      */
     private TailoringState state;
 
+    private String matrix;
+
 }

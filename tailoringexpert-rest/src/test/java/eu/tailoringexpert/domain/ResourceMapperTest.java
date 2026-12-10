@@ -283,7 +283,7 @@ class ResourceMapperTest {
     }
 
     @Test
-    void toResource_TailoringInformation_DataAndLinksReturnd() {
+    void toResource_TailoringInformationMatrix_DataAndLinksReturnd() {
         // arrange
         PathContextBuilder pathContext = PathContext.builder()
                 .project("SAMPLE")
@@ -293,7 +293,52 @@ class ResourceMapperTest {
                 .name("master")
                 .catalogVersion("8.2.1")
                 .phases(asList(A, C))
-                .state(TailoringState.CREATED)
+                .state(TailoringState.AGREED)
+                .matrix("demo_matrix.xlsx")
+                .build();
+
+        // act
+        TailoringResource actual = mapper.toResource(pathContext, tailoringInformation);
+
+        // assert
+        assertThat(actual).isNotNull();
+        assertThat(actual.getName()).isEqualTo("master");
+        assertThat(actual.getPhases()).containsExactlyInAnyOrderElementsOf(asList(A, C));
+
+        assertThat(actual.getLinks()).containsExactlyInAnyOrder(
+                Link.of(this.host + "/project/SAMPLE/tailoring/master", "self"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/screeningsheet", "screeningsheet"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/matrix", "matrix"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/signature", "signature"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/document", "document"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/document/catalog", "tailoringcatalog"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/compare", "compare"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/catalog", "catalog"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/name", "name"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/requirement/import", "import"),
+                Link.of(this.host + "/catalog/8.2.1/pdf", "basecatalog"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/attachment", "attachment"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/note", "note"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/state/AGREED", "state"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/requirements/applicabilty",
+                        "requirementsapplicability"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/compare/{cproject}/{ctailoring}",
+                        "tailoringdiff"),
+                Link.of(this.host + "/project/SAMPLE/tailoring/master/issue/{issue}", "issue"));
+    }
+
+    @Test
+    void toResource_TailoringInformationNoMatrix_DataAndLinksReturnd() {
+        // arrange
+        PathContextBuilder pathContext = PathContext.builder()
+                .project("SAMPLE")
+                .tailoring("master");
+
+        TailoringInformation tailoringInformation = TailoringInformation.builder()
+                .name("master")
+                .catalogVersion("8.2.1")
+                .phases(asList(A, C))
+                .state(TailoringState.AGREED)
                 .build();
 
         // act

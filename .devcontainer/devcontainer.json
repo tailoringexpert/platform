@@ -13,6 +13,9 @@
       "configureZshAsDefaultShell": false
     }
   },
+  "remoteEnv": {
+    "GNUPGHOME": "/home/developer/.gnupg-local"
+  },
   "customizations": {
     "vscode": {
       "settings": {
@@ -26,7 +29,8 @@
         "dev.containers.forwardWSLServices": false,
         "terminal.integrated.env.linux": {
           "GPG_TTY": "${env:TERM}"
-        }
+        },
+        "dev.containers.forwardGpgAgent": false
       },
       "extensions": [
         "vscjava.vscode-java-pack",

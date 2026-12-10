@@ -68,6 +68,7 @@ import lombok.extern.log4j.Log4j2;
 public abstract class TailoringServiceMapper {
 
     @Mapping(target = "catalogVersion", source = "domain.catalog.version")
+    @Mapping(target = "matrix", source = "domain.matrix.name")
     abstract TailoringInformation toTailoringInformation(Tailoring domain);
 
     abstract Catalog<TailoringRequirement> toTailoringCatalog(
