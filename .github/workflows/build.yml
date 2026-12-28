@@ -69,7 +69,7 @@ jobs:
 
       - name: Generate Jacoco Badge
         id: jacoco
-        uses: cicirello/jacoco-badge-generator@72266185b7ee48a6fd74eaf0238395cc8b14fef8
+        uses: cicirello/jacoco-badge-generator@901871ba870b5c091966183330ccc8faf8c0a770
         with:
           badges-directory: badges
           generate-branches-badge: true
